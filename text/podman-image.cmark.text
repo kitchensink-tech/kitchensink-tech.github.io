@@ -1,0 +1,116 @@
+The [`deploy/podman/`](https://github.com/kitchensink-tech/kitchensink/tree/main/deploy/podman ) directory of the repository builds one image holding `kitchen-sink`, a pinned [oauth2-proxy](https://oauth2-proxy.github.io/oauth2-proxy/ ) release, `git` and graphviz. The container is configured with environment variables and secret files only; at start it:
+
+- .1 clones the site's repository (shallow, one branch or tag);
+
+- .1 starts oauth2-proxy on `127.0.0.1:4180`, mounted at `/api/oauth2`;
+
+- .1 runs `kitchen-sink serve --servMode SERVE` on the site, with [forward authentication](/forward-auth.html ) against oauth2-proxy (`/api/oauth2/` exempt and proxied to it) and [ACME certificates](/features.html#automatic-https-acme );
+
+- .1 watches both processes: when one exits, the container exits, and the service manager restarts it.
+
+
+It is the [Google Workspace recipe](/forward-auth.html#google-workspace-via-oauth2-proxy ) of the forward-authentication page, packaged. One container serves one site; the image is built locally, nothing is published to a registry.
+
+# Build
+
+From the root of a checkout of the repository:
+
+`$ podman build -t localhost/kitchen-sink-oauth2 -f deploy/podman/Containerfile .`
+
+The first build compiles kitchen-sink and its dependencies with GHC 9.10.3, which takes a while; later builds reuse the dependency layer unless the `.cabal` file changes. The versions and checksums of ghcup and oauth2-proxy are build arguments at the top of the `Containerfile`.
+
+# Configure
+
+Copy `deploy/podman/env.example`, which documents every setting, and fill it in. The main ones:
+
+- `KS_GIT_REPO`, `KS_GIT_REF`, `KS_SITE_SUBDIR`: the repository, its branch or tag, and the site's directory in it.
+
+- `KS_DOMAIN`: the public host name.
+
+- `KS_TLS`: `acme` (default) with `KS_ACME_CONTACT` and `KS_ACME_DIRECTORY` (`letsencrypt-staging` to try, then `letsencrypt`); `files` for certificate files; `none` for plain HTTP behind a proxy that terminates TLS.
+
+- `KS_AUTH`: `oauth2-proxy` (default) or `none`. With oauth2-proxy, `KS_OAUTH2_CLIENT_ID` and `KS_OAUTH2_EMAIL_DOMAINS` (who may read the site) and/or `KS_OAUTH2_AUTHENTICATED_EMAILS_FILE`. Any other oauth2-proxy option can be passed as an `OAUTH2_PROXY_*` variable, which oauth2-proxy reads itself.
+
+
+Secrets are files, never environment variables. Create them as podman secrets, which are mounted in `/run/secrets`:
+
+- `ks-git-token`: a fine-grained GitHub token with read-only access to the contents of the site's repository, for an `https://` URL; or `ks-git-ssh-key`, a read-only deploy key, for a `git@github.com:` URL (GitHub's host keys are in the image). The token is handed to git by an askpass helper, so it appears in no URL, argument or environment.
+
+- `ks-oauth2-client-secret`: the secret of the OAuth client.
+
+- `ks-oauth2-cookie-secret`: 32 random characters.
+
+
+```
+podman secret create ks-git-token ./token
+podman secret create ks-oauth2-client-secret ./client-secret
+openssl rand -hex 16 | tr -d '\n' | podman secret create ks-oauth2-cookie-secret -
+```
+
+In the Google Cloud console, the OAuth client is of type "Web application", with the authorized redirect URI `https://<KS_DOMAIN>/api/oauth2/callback`.
+
+The site's own `kitchen-sink.json` is kept: the container only puts the `/api/oauth2` proxy directive in front of its `api` directives.
+
+# Run
+
+The container listens on `8443` (HTTPS) as an unprivileged user. TLS-ALPN-01 validates a name by connecting to port 443, so publish the host's 443 onto it. A rootless podman may publish 443 once the host allows it (`sysctl net.ipv4.ip_unprivileged_port_start=443`). Keep the ACME state on a volume, or every restart asks for new certificates.
+
+```
+podman run --detach --name kitchen-sink-site \
+  --env-file ./site.env \
+  --secret ks-git-token \
+  --secret ks-oauth2-client-secret \
+  --secret ks-oauth2-cookie-secret \
+  --publish 443:8443 \
+  --volume kitchen-sink-acme:/var/lib/kitchen-sink/acme \
+  localhost/kitchen-sink-oauth2
+```
+
+For a systemd service, `deploy/podman/kitchen-sink-site.container` is the same as a [quadlet](https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html ): copy it to `~/.config/containers/systemd/`, then `systemctl --user daemon-reload` and `systemctl --user start kitchen-sink-site`.
+
+# Updating the site
+
+The site is cloned once, at start: restart the container to serve a new commit, let a push refresh it ([below](#on-every-push )), or pull on a period ([below](#periodically )). The clone is done by the `ks-site-sync` script of the image, which fetches and, when there is a new commit, resets the checkout when it exists; running it in a live container updates the files in place, and `serve` reloads the site by itself:
+
+`$ podman exec kitchen-sink-site ks-site-sync`
+
+The site's `kitchen-sink.json` is only read at start, so a change to it still needs a restart.
+
+## On every push
+
+The container can run `ks-site-sync` itself when the repository receives a push. Mount a GitHub webhook secret, a bearer token, or both, and `serve` answers a refresh hook at `/_kitchen-sink/refresh` (`KS_REFRESH_PATH`):
+
+- **A GitHub webhook.** Create the secret, pass it to the container (`--secret ks-github-webhook-secret`, or the commented `Secret=` line of the quadlet), and add a webhook to the repository: payload URL `https://<KS_DOMAIN>/_kitchen-sink/refresh`, content type `application/json`, the same secret, "Just the push event". GitHub signs each delivery (`X-Hub-Signature-256`); only a push to `KS_GIT_REF` (or to the default branch when it is empty) refreshes, a `ping` is answered, anything else is acknowledged and ignored.
+
+- **A bearer token** (`ks-refresh-token`), for a caller that received the push itself, e.g. a deployment tool: `curl -X POST -H "Authorization: Bearer $(cat token)" https://<KS_DOMAIN>/_kitchen-sink/refresh`. Any authorized call refreshes.
+
+
+```
+openssl rand -hex 32 | tr -d '\n' | podman secret create ks-github-webhook-secret -
+openssl rand -hex 32 | tr -d '\n' | podman secret create ks-refresh-token -
+```
+
+The hook is checked before the sign-in, with its own secrets, so GitHub can reach it on a protected site; any other request on that path, or without a valid signature or token, is refused. The answer comes at once and the pull runs in the background, two seconds later (`KS_REFRESH_DEBOUNCE`): the triggers that arrive in between give one pull, and pulls never overlap. `podman logs` shows each pull and its outcome.
+
+Outside the image, the hook is `serve`'s own: `--refreshCommand <shell command>` turns it on, with `--refreshTokenFile` and/or `--refreshGithubSecretFile`, and optionally `--refreshPath`, `--refreshGitRef` and `--refreshDebounce`.
+
+## Periodically
+
+Without a webhook (a repository that cannot reach the container, or as a safety net next to one), set `KS_GIT_PULL_INTERVAL`: the container runs `ks-site-sync` on that period, e.g. `KS_GIT_PULL_INTERVAL=5m` (a number of seconds, or a number followed by `s`, `m`, `h` or `d`; empty, the default, turns it off; anything else stops the container at start). The next pull starts that long after the previous one ended. Each pull is logged, with the new commit and its subject when the checkout moved:
+
+`ks-site-sync: updated 1a2b3c4 -> 5d6e7f8: Fix the team page`
+
+A failed fetch (the repository unreachable, a revoked token, or a fetch that takes longer than `KS_GIT_FETCH_TIMEOUT`, `5m` by default) leaves the checkout as it was, so the last good commit keeps being served, and the next period tries again. Pulls never overlap, also with the refresh hook: a push received during a pull is pulled right after it.
+
+# Things to know
+
+- **The repository is trusted.** A site's [generator sections](/sections.html ) run commands, inside the container, at load time. Only point the image at a repository whose writers you trust with that container.
+
+- **Until the first certificate arrives, HTTPS handshakes fail.** Watch the logs (`podman logs kitchen-sink-site`) and start with `letsencrypt-staging`.
+
+- **`/status` and `/metrics` are behind the sign-in**, like every page (see the [known limits](/forward-auth.html#known-limits ) of forward authentication).
+
+- **Testing locally.** `bash scripts/podman-smoke-test.sh` builds the image, commits a scaffolded site to a local repository, and runs the container on it, without authentication and then with oauth2-proxy and a made-up Google client (checking the redirect to the sign-in, the exempt `/api/oauth2/` routes, and `ks-site-sync`), and then with a periodic pull. It talks neither to Google nor to an ACME server.
+
+
+

@@ -1,0 +1,263 @@
+<!DOCTYPE HTML><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="index, follow"><title>The Kitchen Sink Blog Generator - Forward authentication (experimental)</title><link rel="icon" type="image/x-icon" href="/images/favicon.png"><link rel="canonical" href="https://kitchensink-tech.github.io/forward-auth.html"><link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://kitchensink-tech.github.io/atom.xml"><meta name="author" content="Lucas DiCioccio"><meta name="keywords" content="how-to, authentication, serving, multisite, oauth2-proxy"><meta name="description" content="Put a site served by `serve` or `multisite` behind an external authentication service, the way Traefik&#39;s ForwardAuth or nginx&#39;s `auth_request` do."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="The Kitchen Sink Blog Generator - Forward authentication (experimental)"><meta name="twitter:site" content="@lucasdicioccio"><meta name="twitter:creator" content="@lucasdicioccio"><meta property="twitter:description" content="Put a site served by `serve` or `multisite` behind an external authentication service, the way Traefik&#39;s ForwardAuth or nginx&#39;s `auth_request` do."><meta name="type" property="og:type" content="article"><meta name="title" property="og:title" content="The Kitchen Sink Blog Generator - Forward authentication (experimental)"><meta property="og:site_name" content="The Kitchen Sink Blog Generator"><meta name="url" property="og:url" content="https://kitchensink-tech.github.io/forward-auth.html"><meta property="og:description" content="Put a site served by `serve` or `multisite` behind an external authentication service, the way Traefik&#39;s ForwardAuth or nginx&#39;s `auth_request` do."><meta name="ks:article_json" content="/json/forward-auth.cmark.json"><meta name="ks:article_text" content="/text/forward-auth.cmark.text"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Lucas DiCioccio"},"description":"Put a site served by `serve` or `multisite` behind an external authentication service, the way Traefik's ForwardAuth or nginx's `auth_request` do.","headline":"Forward authentication (experimental)","mainEntityOfPage":{"@id":"https://kitchensink-tech.github.io/forward-auth.html","@type":"WebPage"},"publisher":{"@type":"Organization","name":"The Kitchen Sink Blog Generator"}}</script><meta name="article:tag" content="how-to"><meta name="article:tag" content="authentication"><meta name="article:tag" content="serving"><meta name="article:tag" content="multisite"><meta name="article:tag" content="oauth2-proxy"><style>@import "/css/dev.css";@import "/css/colors.css";@import "/css/article.css";@import "/css/navigation.css";@import "/css/documentation.css";.experimental {  border-left: 4px solid darksalmon;  padding: 0.2em 1em;}</style></head><body><nav id="site-navigation" class="nav"><a href="/" class="home-link"><img src="/images/logo.png" alt>Home</a><div id="doc-search" data-index="/json/doc-search.json"><script type="text/javascript" src="/js/doc-search.js" async></script></div></nav><div class="main doc-layout"><nav class="doc-nav"><details class="doc-nav-menu" open><summary class="doc-nav-title">Documentation</summary><p class="doc-nav-group">Getting started</p><ul><li><a href="/getting-started.html">Getting started</a></li></ul><p class="doc-nav-group">Writing pages</p><ul><li><a href="/sections.html">The section-based format</a></li><li><a href="/sections-templating.html">Tramaj sections</a></li><li><a href="/other-formats.html">Other types of files</a></li><li><a href="/kitchen-sink-dot-json.html">The kitchen-sink-dot-json file</a></li></ul><p class="doc-nav-group">Layouts</p><ul><li><a href="/layouts.html">Layouts and extensions</a></li><li><a href="/corporate-components.html">Corporate components</a></li></ul><p class="doc-nav-group">The documentation layout</p><ul><li><a href="/documentation-layout.html">The documentation layout</a></li><li><a href="/documentation-ordering.html">Ordering documentation pages</a></li><li><a href="/documentation-navigation.html">Navigation and search</a></li></ul><p class="doc-nav-group">Serving</p><ul><li><a href="/forward-auth.html" class="doc-nav-current" aria-current="page">Forward authentication (experimental)</a></li><li><a href="/podman-image.html">A team site in a podman container</a></li></ul><p class="doc-nav-group">Internals</p><ul><li><a href="/engine.html">Engine</a></li><li><a href="/development.html">Development</a></li></ul><p class="doc-nav-group">Sponsors</p><ul><li><a href="/sponsors.html">Sponsors</a></li></ul></details></nav><nav class="doc-toc"><p class="doc-toc-title">On this page</p><ul><li class="doc-toc-level-2"><a href="#how-a-request-is-checked">How a request is checked</a></li><li class="doc-toc-level-2"><a href="#exempt-paths">Exempt paths</a></li><li class="doc-toc-level-2"><a href="#with-serve">With serve</a></li><li class="doc-toc-level-2"><a href="#with-multisite">With multisite</a></li><li class="doc-toc-level-2"><a href="#pairing-with-oauth2-proxy">Pairing with oauth2-proxy</a></li><li class="doc-toc-level-3"><a href="#google-workspace-via-oauth2-proxy">Google Workspace via oauth2-proxy</a></li><li class="doc-toc-level-2"><a href="#known-limits">Known limits</a></li></ul></nav><article><header class="heading"><h1>Forward authentication (experimental)</h1><p>By <a href="https://twitter.com/lucasdicioccio">@lucasdicioccio</a>, 1287 words, 3 code snippets, 8 links, 0images.</p><div class="topiclist"><div class="topic"><span class="topic-nav topic-prev-link"><a class="topic-nav-link" href="/chromeless-article-layout.html">‹</a></span><a class="topic-link" href="/topics/how-to.html"><span class="topic-name">how-to</span><span class="topic-count">2/10</span></a><span class="topic-nav topic-next-link"><a class="topic-nav-link" href="/documentation-ordering.html">›</a></span></div></div></header><div class="main-article"><section class="main-section"><div class="experimental">
+<p><strong>Experimental.</strong> Forward authentication is new. Its command-line flags, its
+JSON field and its behavior may still change, and its only per-path rule is a
+list of exempt prefixes (see <a href="#known-limits">known limits</a>). Try it, and report what is missing on
+<a href="https://github.com/kitchensink-tech/kitchensink/issues">GitHub</a>.</p>
+</div>
+<p>Kitchen-Sink can ask an external authentication service before serving
+anything. Single sign-on, passwords and sessions all live in that service (for
+instance <a href="https://oauth2-proxy.github.io/oauth2-proxy/">oauth2-proxy</a>,
+Authelia, Pomerium, or a small service of your own); Kitchen-Sink only follows
+its verdict. Without a forward-auth setting, nothing changes.</p>
+<h2 id="how-a-request-is-checked">How a request is checked</h2>
+<p>For every request, before the site sees it, Kitchen-Sink sends a <code>GET</code> without
+a body to the auth service. That subrequest carries:</p>
+<ul>
+<li>the headers of the original request (cookies, <code>Authorization</code>, …), minus
+the hop-by-hop ones and those that describe the original connection or body
+(<code>Host</code>, <code>Content-Length</code>, <code>Content-Type</code>, <code>Expect</code>);
+</li>
+<li><code>X-Forwarded-Method</code>, the method of the original request;
+</li>
+<li><code>X-Forwarded-Proto</code>, <code>https</code> when the request came over TLS, <code>http</code>
+otherwise;
+</li>
+<li><code>X-Forwarded-Host</code>, the <code>Host</code> of the original request;
+</li>
+<li><code>X-Forwarded-Uri</code>, its path and query string.
+</li>
+</ul>
+<p>Client-sent <code>X-Forwarded-*</code> headers of the same names are replaced, not passed
+along. Redirects answered by the auth service are not followed. Then:</p>
+<ul>
+<li>A <code>2xx</code> answer lets the request through. The headers listed as response
+headers (see below; for instance <code>X-Forwarded-User</code>) are copied from that
+answer onto the request. A header of one of those names sent by the client is
+always dropped, so it cannot be forged.
+</li>
+<li>Any other answer is returned to the client as is: status, headers (notably
+<code>Location</code> and <code>Set-Cookie</code>) and body. A <code>302</code> to the login page of an
+identity provider, or a <code>401</code> with a <code>WWW-Authenticate</code> challenge, just
+work.
+</li>
+<li>When the service cannot be reached or does not answer in time (10 seconds
+by default), the request fails with a <code>503</code>: nothing is served without a
+verdict.
+</li>
+</ul>
+<p>The auth URL is checked once, at startup: one that does not parse stops the
+daemon.</p>
+<h2 id="exempt-paths">Exempt paths</h2>
+<p>Some paths can skip the check: the sign-in and callback routes of the auth
+service itself, typically, when they are proxied on the protected host (see
+<a href="#google-workspace-via-oauth2-proxy">Google Workspace via oauth2-proxy</a>). A
+request under an exempt prefix is served (or proxied) without any subrequest.
+The response headers listed for the check (<code>X-Forwarded-User</code>, …) are still
+dropped from it, so they cannot be forged on an exempt path either.</p>
+<p>Prefixes are matched against the decoded path, segment by segment:</p>
+<ul>
+<li><code>/api/oauth2/</code> and <code>/api/oauth2</code> mean the same thing: they exempt
+<code>/api/oauth2</code>, <code>/api/oauth2/</code> and everything below, never
+<code>/api/oauth2evil</code>.
+</li>
+<li>A path with a <code>.</code> or <code>..</code> segment (<code>/api/oauth2/../secret.html</code>, also when
+spelled <code>%2e%2e</code>), or with an encoded slash or backslash in a segment
+(<code>/api%2Foauth2/...</code>), is never exempt: it goes through the check,
+whatever the prefixes.
+</li>
+<li>A prefix must start with <code>/</code>. <code>/</code> alone is refused at startup (it would turn
+the check off), and so are prefixes with empty, <code>.</code> or <code>..</code> segments.
+</li>
+</ul>
+<h2 id="with-serve">With serve</h2>
+<p>Two flags of the <code>serve</code> command turn the check on:</p>
+<ul>
+<li><code>--forwardAuthUrl &lt;url&gt;</code>: the auth service, checked before every request.
+</li>
+<li><code>--forwardAuthHeader &lt;name&gt;</code>: a header copied from a <code>2xx</code> answer onto the
+request; repeat the flag for several headers.
+</li>
+<li><code>--forwardAuthExempt &lt;prefix&gt;</code>: a path prefix served without the check (see
+<a href="#exempt-paths">exempt paths</a>); repeat the flag for several prefixes. It
+needs <code>--forwardAuthUrl</code>.
+</li>
+</ul>
+<p><code>$ kitchen-sink serve --srcDir website-src --servMode SERVE --httpPort 7655 --forwardAuthUrl http://127.0.0.1:4180/oauth2/auth --forwardAuthHeader X-Forwarded-User</code></p>
+<p>The check wraps everything the daemon answers (except exempt paths), in
+<code>SERVE</code> and <code>DEV</code> modes alike, over HTTP and HTTPS: the pages, the <code>/api</code> proxy, the <code>/dev</code> routes,
+and the <code>/status</code> and <code>/metrics</code> routes. The timeout is not settable from the
+command line: it is 10 seconds.</p>
+<h2 id="with-multisite">With multisite</h2>
+<p>Each site of a <a href="/features.html#server-mode">multisite</a> JSON configuration can
+carry an optional <code>forwardAuth</code> field. When it is absent or <code>null</code>, that site
+is not checked. Otherwise it is an object:</p>
+<ul>
+<li><code>url</code> (required): the auth service of this site.
+</li>
+<li><code>responseHeaders</code> (optional, default none): the names of the headers copied
+from a <code>2xx</code> answer onto the request, like <code>--forwardAuthHeader</code>.
+</li>
+<li><code>timeoutSeconds</code> (optional, default <code>10</code>): how long to wait for the auth
+service.
+</li>
+<li><code>exemptPrefixes</code> (optional, default none): path prefixes served without the
+check, like <code>--forwardAuthExempt</code> (see <a href="#exempt-paths">exempt paths</a>).
+</li>
+</ul>
+<p>Every site has its own setting, so one daemon can serve public sites next to
+protected ones, each protected site with its own auth service. Below,
+<code>team.example.com</code> is checked by an oauth2-proxy listening on port <code>4180</code>,
+<code>clients.example.com</code> by another service of your own on port <code>9000</code>, and
+<code>www.example.com</code>, without <code>forwardAuth</code>, is public:</p>
+<div class="code code--highlighted"><div class="sourceCode"><pre class="sourceCode"><code class="sourceCode"><span id="1"><a href="#1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;services&quot;</span><span class="fu">:</span></span>
+<span id="2"><a href="#2" aria-hidden="true" tabindex="-1"></a>  <span class="ot">[</span> <span class="fu">{</span> <span class="dt">&quot;domain&quot;</span><span class="fu">:</span> <span class="st">&quot;team.example.com&quot;</span><span class="fu">,</span> <span class="dt">&quot;extraDomains&quot;</span><span class="fu">:</span> <span class="ot">[]</span></span>
+<span id="3"><a href="#3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;tls&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span> <span class="dt">&quot;sniDomains&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span> <span class="dt">&quot;certificate&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;AcmeCertificate&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">]</span></span>
+<span id="4"><a href="#4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;site&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;KitchenSinkDirectorySource&quot;</span></span>
+<span id="5"><a href="#5" aria-hidden="true" tabindex="-1"></a>              <span class="fu">,</span> <span class="dt">&quot;contents&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;path&quot;</span><span class="fu">:</span> <span class="st">&quot;/srv/team&quot;</span></span>
+<span id="6"><a href="#6" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">,</span> <span class="dt">&quot;metadata&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Team notes&quot;</span><span class="fu">,</span> <span class="dt">&quot;publishURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://team.example.com&quot;</span> <span class="fu">}</span></span>
+<span id="7"><a href="#7" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">,</span> <span class="dt">&quot;execRoot&quot;</span><span class="fu">:</span> <span class="kw">null</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="8"><a href="#8" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;api&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;NoProxying&quot;</span> <span class="fu">}</span></span>
+<span id="9"><a href="#9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;forwardAuth&quot;</span><span class="fu">:</span></span>
+<span id="10"><a href="#10" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;http://127.0.0.1:4180/&quot;</span></span>
+<span id="11"><a href="#11" aria-hidden="true" tabindex="-1"></a>        <span class="fu">,</span> <span class="dt">&quot;responseHeaders&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;X-Auth-Request-User&quot;</span><span class="ot">,</span> <span class="st">&quot;X-Auth-Request-Email&quot;</span><span class="ot">]</span></span>
+<span id="12"><a href="#12" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="13"><a href="#13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="14"><a href="#14" aria-hidden="true" tabindex="-1"></a>  <span class="ot">,</span> <span class="fu">{</span> <span class="dt">&quot;domain&quot;</span><span class="fu">:</span> <span class="st">&quot;clients.example.com&quot;</span><span class="fu">,</span> <span class="dt">&quot;extraDomains&quot;</span><span class="fu">:</span> <span class="ot">[]</span></span>
+<span id="15"><a href="#15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;tls&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span> <span class="dt">&quot;sniDomains&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span> <span class="dt">&quot;certificate&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;AcmeCertificate&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">]</span></span>
+<span id="16"><a href="#16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;site&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;KitchenSinkDirectorySource&quot;</span></span>
+<span id="17"><a href="#17" aria-hidden="true" tabindex="-1"></a>              <span class="fu">,</span> <span class="dt">&quot;contents&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;path&quot;</span><span class="fu">:</span> <span class="st">&quot;/srv/clients&quot;</span></span>
+<span id="18"><a href="#18" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">,</span> <span class="dt">&quot;metadata&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Client area&quot;</span><span class="fu">,</span> <span class="dt">&quot;publishURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://clients.example.com&quot;</span> <span class="fu">}</span></span>
+<span id="19"><a href="#19" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">,</span> <span class="dt">&quot;execRoot&quot;</span><span class="fu">:</span> <span class="kw">null</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="20"><a href="#20" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;api&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;NoProxying&quot;</span> <span class="fu">}</span></span>
+<span id="21"><a href="#21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;forwardAuth&quot;</span><span class="fu">:</span></span>
+<span id="22"><a href="#22" aria-hidden="true" tabindex="-1"></a>        <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;http://127.0.0.1:9000/check&quot;</span></span>
+<span id="23"><a href="#23" aria-hidden="true" tabindex="-1"></a>        <span class="fu">,</span> <span class="dt">&quot;responseHeaders&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;X-Forwarded-User&quot;</span><span class="ot">]</span></span>
+<span id="24"><a href="#24" aria-hidden="true" tabindex="-1"></a>        <span class="fu">,</span> <span class="dt">&quot;timeoutSeconds&quot;</span><span class="fu">:</span> <span class="dv">3</span></span>
+<span id="25"><a href="#25" aria-hidden="true" tabindex="-1"></a>        <span class="fu">}</span></span>
+<span id="26"><a href="#26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="27"><a href="#27" aria-hidden="true" tabindex="-1"></a>  <span class="ot">,</span> <span class="fu">{</span> <span class="dt">&quot;domain&quot;</span><span class="fu">:</span> <span class="st">&quot;www.example.com&quot;</span><span class="fu">,</span> <span class="dt">&quot;extraDomains&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;example.com&quot;</span><span class="ot">]</span></span>
+<span id="28"><a href="#28" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;tls&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span> <span class="dt">&quot;sniDomains&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span> <span class="dt">&quot;certificate&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;AcmeCertificate&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">]</span></span>
+<span id="29"><a href="#29" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;site&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;KitchenSinkDirectorySource&quot;</span></span>
+<span id="30"><a href="#30" aria-hidden="true" tabindex="-1"></a>              <span class="fu">,</span> <span class="dt">&quot;contents&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;path&quot;</span><span class="fu">:</span> <span class="st">&quot;/srv/www&quot;</span></span>
+<span id="31"><a href="#31" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">,</span> <span class="dt">&quot;metadata&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Example&quot;</span><span class="fu">,</span> <span class="dt">&quot;publishURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://www.example.com&quot;</span> <span class="fu">}</span></span>
+<span id="32"><a href="#32" aria-hidden="true" tabindex="-1"></a>                            <span class="fu">,</span> <span class="dt">&quot;execRoot&quot;</span><span class="fu">:</span> <span class="kw">null</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="33"><a href="#33" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;api&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;NoProxying&quot;</span> <span class="fu">}</span></span>
+<span id="34"><a href="#34" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="35"><a href="#35" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="36"><a href="#36" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;fallback&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;FallbackWithOminousError&quot;</span> <span class="fu">}</span></span>
+<span id="37"><a href="#37" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></div><p>A site’s check covers its pages and its <code>/api</code> proxy. A <code>FallbackSite</code> can
+carry its own <code>forwardAuth</code> too; the <code>FallbackWithOminousError</code> fallback is
+never checked (it serves nothing).</p>
+<h2 id="pairing-with-oauth2-proxy">Pairing with oauth2-proxy</h2>
+<p>Read this next to the <a href="https://oauth2-proxy.github.io/oauth2-proxy/">oauth2-proxy
+documentation</a>, which is the
+authority on its flags.</p>
+<p>oauth2-proxy has two endpoints that fit:</p>
+<ul>
+<li><code>&lt;proxy-prefix&gt;/auth</code> answers <code>202</code> to a signed-in request and <code>401</code>
+otherwise. Kitchen-Sink relays that <code>401</code> as is, so a browser shows a bare
+error instead of a login page: this fits API clients better than people.
+</li>
+<li>With <code>--upstream=static://202</code> and <code>--reverse-proxy=true</code>, its root answers
+<code>202</code> to a signed-in request and starts the sign-in otherwise (with
+<code>--skip-provider-button</code>, straight as a redirect to the identity provider).
+Kitchen-Sink relays that redirect, which is what a browser needs.
+<code>--reverse-proxy=true</code> makes oauth2-proxy read the <code>X-Forwarded-*</code> headers
+to know which page to come back to.
+</li>
+</ul>
+<p>oauth2-proxy’s own routes (sign-in, callback, sign-out) must reach it without
+going through the check, or nobody could ever sign in. Kitchen-Sink only
+proxies paths under <code>/api</code>, so move those routes there with oauth2-proxy’s
+<code>--proxy-prefix=/api/oauth2</code>, proxy <code>/api/oauth2</code> to oauth2-proxy, and exempt
+<code>/api/oauth2/</code> from the check. Everything then lives on the protected host:
+no separate auth host, no shared cookie domain.</p>
+<h3 id="google-workspace-via-oauth2-proxy">Google Workspace via oauth2-proxy</h3>
+<p>A team site that only accounts of a Google Workspace domain (here
+<code>example.com</code>) can read. In the Google Cloud console, create an OAuth client
+of type “Web application” with the authorized redirect URI
+<code>https://team.example.com/api/oauth2/callback</code>, then run oauth2-proxy next to
+Kitchen-Sink:</p>
+<pre><code>oauth2-proxy \
+  --http-address=127.0.0.1:4180 \
+  --provider=google --client-id=&lt;id&gt; --client-secret=&lt;secret&gt; \
+  --email-domain=example.com \
+  --cookie-secret=&lt;32 random bytes, base64&gt; --cookie-secure=true \
+  --proxy-prefix=/api/oauth2 \
+  --redirect-url=https://team.example.com/api/oauth2/callback \
+  --reverse-proxy=true --upstream=static://202 --skip-provider-button \
+  --set-xauthrequest=true
+</code></pre>
+<p><code>--email-domain</code> is what restricts access to the Workspace domain: any Google
+account can sign in with Google, only those with an <code>@example.com</code> address
+are let through. (oauth2-proxy can also restrict to Google groups, which needs
+a service account; see its Google provider documentation.)</p>
+<p>The multisite stanza of the site proxies <code>/api/oauth2</code> to oauth2-proxy
+unchanged, asks oauth2-proxy’s root for the verdict, and exempts
+<code>/api/oauth2/</code>:</p>
+<div class="code code--highlighted"><div class="sourceCode"><pre class="sourceCode"><code class="sourceCode"><span id="1"><a href="#1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;domain&quot;</span><span class="fu">:</span> <span class="st">&quot;team.example.com&quot;</span><span class="fu">,</span> <span class="dt">&quot;extraDomains&quot;</span><span class="fu">:</span> <span class="ot">[]</span></span>
+<span id="2"><a href="#2" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;tls&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span> <span class="dt">&quot;sniDomains&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span> <span class="dt">&quot;certificate&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;AcmeCertificate&quot;</span> <span class="fu">}</span> <span class="fu">}</span><span class="ot">]</span></span>
+<span id="3"><a href="#3" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;site&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;KitchenSinkDirectorySource&quot;</span></span>
+<span id="4"><a href="#4" aria-hidden="true" tabindex="-1"></a>          <span class="fu">,</span> <span class="dt">&quot;contents&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;path&quot;</span><span class="fu">:</span> <span class="st">&quot;/srv/team&quot;</span></span>
+<span id="5"><a href="#5" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">,</span> <span class="dt">&quot;metadata&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Team notes&quot;</span><span class="fu">,</span> <span class="dt">&quot;publishURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://team.example.com&quot;</span> <span class="fu">}</span></span>
+<span id="6"><a href="#6" aria-hidden="true" tabindex="-1"></a>                        <span class="fu">,</span> <span class="dt">&quot;execRoot&quot;</span><span class="fu">:</span> <span class="kw">null</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="7"><a href="#7" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;api&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;SlashApiProxyList&quot;</span></span>
+<span id="8"><a href="#8" aria-hidden="true" tabindex="-1"></a>         <span class="fu">,</span> <span class="dt">&quot;contents&quot;</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="dt">&quot;security&quot;</span><span class="fu">:</span> <span class="st">&quot;UsePlainText&quot;</span><span class="fu">,</span> <span class="dt">&quot;prefix&quot;</span><span class="fu">:</span> <span class="st">&quot;/api/oauth2&quot;</span></span>
+<span id="9"><a href="#9" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">,</span> <span class="dt">&quot;rewrite&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;NoRewrite&quot;</span> <span class="fu">}</span></span>
+<span id="10"><a href="#10" aria-hidden="true" tabindex="-1"></a>                         <span class="fu">,</span> <span class="dt">&quot;hostname&quot;</span><span class="fu">:</span> <span class="st">&quot;127.0.0.1&quot;</span><span class="fu">,</span> <span class="dt">&quot;portnum&quot;</span><span class="fu">:</span> <span class="dv">4180</span> <span class="fu">}</span> <span class="ot">]</span> <span class="fu">}</span></span>
+<span id="11"><a href="#11" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;forwardAuth&quot;</span><span class="fu">:</span></span>
+<span id="12"><a href="#12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;http://127.0.0.1:4180/&quot;</span></span>
+<span id="13"><a href="#13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;responseHeaders&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;X-Auth-Request-User&quot;</span><span class="ot">,</span> <span class="st">&quot;X-Auth-Request-Email&quot;</span><span class="ot">]</span></span>
+<span id="14"><a href="#14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">,</span> <span class="dt">&quot;exemptPrefixes&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;/api/oauth2/&quot;</span><span class="ot">]</span></span>
+<span id="15"><a href="#15" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span></span>
+<span id="16"><a href="#16" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></div><p>With <code>serve</code>, the same <code>api</code> object goes in the site’s <code>kitchen-sink.json</code>,
+and the check is turned on with:</p>
+<p><code>$ kitchen-sink serve --srcDir team-src --servMode SERVE --httpsPort 443 --acmeDomain team.example.com --acmeContact admin@example.com --acmeDirectory letsencrypt --forwardAuthUrl http://127.0.0.1:4180/ --forwardAuthHeader X-Auth-Request-Email --forwardAuthExempt /api/oauth2/</code></p>
+<p><code>--set-xauthrequest</code> asks oauth2-proxy for <code>X-Auth-Request-User</code> and
+<code>X-Auth-Request-Email</code> headers, which <code>responseHeaders</code> then copies onto the
+request (check which headers your version puts on its answer). The pages of a
+Kitchen-Sink site are static, so those headers matter for the backends behind
+the <a href="/features.html#server-mode"><code>/api</code> proxy</a>, which receive the request with
+them.</p>
+<p>The <a href="/podman-image.html">podman image</a> of the repository packages this
+recipe: it clones a site from a private GitHub repository and runs both
+processes, configured from environment variables and secret files.</p>
+<p>Serve the site over HTTPS (oauth2-proxy’s cookie is <code>Secure</code>, and Google only
+accepts <code>https</code> redirect URIs other than <code>localhost</code>). The daemon tests run
+this layout with a stub in place of oauth2-proxy; it has not been run against
+Google itself here.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong>Exempt prefixes are the only per-path rule.</strong> A site can keep public
+paths by exempting their prefixes, but there is no rule by method, header or
+pattern, and an exempt path is never checked (not even to pass the user’s
+identity along when there is one).
+</li>
+<li><strong>Only <code>/api</code> is proxied.</strong> An auth service’s routes must live under <code>/api</code>
+to share the protected host, hence <code>--proxy-prefix=/api/oauth2</code> above.
+</li>
+<li><strong>Operational routes are checked too, with serve.</strong> <code>/status</code> and
+<code>/metrics</code> are behind the check, so a monitoring probe or a Prometheus
+scraper must pass it. With <code>multisite</code> it is the other way around: those
+two routes are answered by the daemon before a site is picked, on every
+host name, and no site’s <code>forwardAuth</code> covers them (mind what <code>/metrics</code>
+tells about your sites).
+</li>
+<li><strong>The <code>/api</code> proxy is behind the check</strong>, like the pages.
+</li>
+<li><strong><code>X-Forwarded-Host</code> has no port with multisite.</strong> <code>multisite</code> drops the port
+from the <code>Host</code> header before picking a site, so its auth service sees
+<code>team.example.com</code> even for <code>team.example.com:8443</code>. <code>serve</code> passes the
+<code>Host</code> header as the client sent it.
+</li>
+<li><strong><code>X-Forwarded-Proto</code> describes the connection Kitchen-Sink received.</strong>
+Behind another proxy that terminates TLS, it says <code>http</code>.
+</li>
+<li><strong>One subrequest per request</strong>, with no caching of verdicts: keep the auth
+service close (on the same machine, ideally) and fast.
+</li>
+<li><strong>No timeout flag for serve</strong>: <code>serve</code> always waits 10 seconds; only
+<code>multisite</code> has <code>timeoutSeconds</code>.
+</li>
+</ul>
+</section></div><nav class="doc-pager"><div class="doc-prev"><span class="doc-pager-label">Previous: </span><a href="/documentation-navigation.html">Navigation and search</a></div><div class="doc-next"><span class="doc-pager-label">Next: </span><a href="/podman-image.html">A team site in a podman container</a></div></nav><footer class="footing"><div class="social-links"><a href="https://twitter.com/lucasdicioccio">twitter</a><a href="https://github.com/lucasdicioccio">github</a><a href="https://linkedin.com/in/lucasdicioccio">linkedin</a></div></footer></article></div></body></html>

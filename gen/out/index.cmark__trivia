@@ -1,73 +1,75 @@
 git commits:
-250
+271
 src files:
-63
+65
 code size (lines):
-7967
+8905
 code size (bytes):
-308239
+351663
 details:
-   104    707   5209 ./hs/src/KitchenSink/Engine.hs
-   193   1006   7609 ./hs/src/KitchenSink/Engine/Templating.hs
-   109    502   4495 ./hs/src/KitchenSink/Engine/OnTheFly.hs
-   114    417   3478 ./hs/src/KitchenSink/Engine/Config.hs
-    83    237   2251 ./hs/src/KitchenSink/Engine/MultiSiteConfig.hs
-    95    345   2920 ./hs/src/KitchenSink/Engine/NewArticle.hs
-    48    159   1483 ./hs/src/KitchenSink/Engine/Track.hs
-    81    408   3501 ./hs/src/KitchenSink/Engine/Handlers.hs
-   203    997   7712 ./hs/src/KitchenSink/Engine/Runtime.hs
-   106    482   4313 ./hs/src/KitchenSink/Engine/Produce.hs
-    66    258   2241 ./hs/src/KitchenSink/Engine/SiteBuilder.hs
-   201    854   8316 ./hs/src/KitchenSink/Engine/Serve.hs
-    31     87    778 ./hs/src/KitchenSink/Engine/Api.hs
-   479   2347  21291 ./hs/src/KitchenSink/Engine/MultiSite.hs
-    62    248   2281 ./hs/src/KitchenSink/Engine/Counters.hs
-    33    155   1152 ./hs/src/KitchenSink/Engine/Utils.hs
-   153    729   6616 ./hs/src/KitchenSink/Engine/Toolbox.hs
-   366   2209  17025 ./hs/src/KitchenSink/Engine/Dynamic.hs
-   167    858   6763 ./hs/src/KitchenSink/Engine/Acme.hs
-    34    113    986 ./hs/src/KitchenSink/Engine/Diagnostics.hs
-   286   1402  11337 ./hs/src/KitchenSink/Engine/Auth.hs
-   456   2528  19651 ./hs/src/KitchenSink/Engine/SiteLoader.hs
-   102    454   3697 ./hs/src/KitchenSink/Engine/Init.hs
-   134    593   4296 ./hs/src/KitchenSink/Engine/SiteConfig.hs
-    25     74    960 ./hs/src/KitchenSink/Core/Assembler/Sections.hs
-    93    343   2540 ./hs/src/KitchenSink/Core/Assembler/Sections/Primitives.hs
-    62    229   2419 ./hs/src/KitchenSink/Core/Assembler/Sections/CommonMark.hs
+    15     29    703 ./hs/src/KitchenSink/Layout/Blog/Analyses.hs
+   828   3527  36636 ./hs/src/KitchenSink/Layout/Blog/Targets.hs
+  1143   6070  48407 ./hs/src/KitchenSink/Layout/Blog/Fragments.hs
+   119    558   3850 ./hs/src/KitchenSink/Layout/Blog/Metadata.hs
+   142    386   3700 ./hs/src/KitchenSink/Layout/Blog/Summary.hs
+   159    648   5535 ./hs/src/KitchenSink/Layout/Blog/Analyses/SiteGraph.hs
+    82    354   2703 ./hs/src/KitchenSink/Layout/Blog/Analyses/SkyLine.hs
+   105    399   3253 ./hs/src/KitchenSink/Layout/Blog/Analyses/ArticleInfos.hs
+    56    213   1913 ./hs/src/KitchenSink/Layout/Blog/Analyses/TopicStats.hs
+    57    196   1744 ./hs/src/KitchenSink/Layout/Blog/Analyses/GlossaryGrouping.hs
+    85    418   3808 ./hs/src/KitchenSink/Layout/Blog/Analyses/TextRender.hs
+    22     85    715 ./hs/src/KitchenSink/Layout/Blog/Analyses/Wordcount.hs
+    32    119    986 ./hs/src/KitchenSink/Layout/Blog/Analyses/FileCount.hs
+    94    435   3841 ./hs/src/KitchenSink/Layout/Blog/ArticleTypes.hs
+    16     81    578 ./hs/src/KitchenSink/Layout/Blog/Extensions.hs
+    36    169   1420 ./hs/src/KitchenSink/Layout/Blog/SpecialArticles.hs
+   181    871   7820 ./hs/src/KitchenSink/Layout/Blog/Destinations.hs
+    29    141   1021 ./hs/src/KitchenSink/Layout/Base.hs
+    17     45    507 ./hs/src/KitchenSink/Layout/Blog.hs
+   222    916   6284 ./hs/src/KitchenSink/Commonmark/Free.hs
+    26     81    764 ./hs/src/KitchenSink/Commonmark/Highlighting.hs
+   126    607   4933 ./hs/src/KitchenSink/Commonmark/BlogHTML.hs
+    55    165   1364 ./hs/src/KitchenSink/Commonmark/HashTag.hs
+    10     17    292 ./hs/src/KitchenSink/Core/Section.hs
+    65    243   1758 ./hs/src/KitchenSink/Core/Build/Site.hs
+    13     32    262 ./hs/src/KitchenSink/Core/Build/Trace.hs
+    62    245   2075 ./hs/src/KitchenSink/Core/Build/Target.hs
+    89    345   3422 ./hs/src/KitchenSink/Core/Assembler/Sections/CommonMark.hs
      8     15    164 ./hs/src/KitchenSink/Core/Assembler/Sections/PreRendered.hs
+    93    343   2540 ./hs/src/KitchenSink/Core/Assembler/Sections/Primitives.hs
     27    158   1213 ./hs/src/KitchenSink/Core/Assembler/Sections/Json.hs
     24     90    766 ./hs/src/KitchenSink/Core/Assembler/Base.hs
-    10     17    292 ./hs/src/KitchenSink/Core/Section.hs
-    13     32    262 ./hs/src/KitchenSink/Core/Build/Trace.hs
-    65    243   1758 ./hs/src/KitchenSink/Core/Build/Site.hs
-    62    245   2075 ./hs/src/KitchenSink/Core/Build/Target.hs
-     5      9    128 ./hs/src/KitchenSink/Core/Assembler.hs
-   117    536   3659 ./hs/src/KitchenSink/Core/Section/Parser.hs
-   173    727   5358 ./hs/src/KitchenSink/Core/Section/Payloads.hs
+    33    121   1364 ./hs/src/KitchenSink/Core/Assembler/Sections.hs
     54    174   1294 ./hs/src/KitchenSink/Core/Section/Base.hs
+   117    536   3659 ./hs/src/KitchenSink/Core/Section/Parser.hs
+   185    794   5856 ./hs/src/KitchenSink/Core/Section/Payloads.hs
+     5      9    128 ./hs/src/KitchenSink/Core/Assembler.hs
     19     48    438 ./hs/src/KitchenSink/Core/Generator.hs
+   132   1141   8350 ./hs/src/KitchenSink/Engine.hs
     62    189   1675 ./hs/src/KitchenSink/Prelude.hs
-    17     45    507 ./hs/src/KitchenSink/Layout/Blog.hs
-    29    141   1021 ./hs/src/KitchenSink/Layout/Base.hs
-    16     81    578 ./hs/src/KitchenSink/Layout/Blog/Extensions.hs
-    57    196   1744 ./hs/src/KitchenSink/Layout/Blog/Analyses/GlossaryGrouping.hs
-    32    119    986 ./hs/src/KitchenSink/Layout/Blog/Analyses/FileCount.hs
-    56    213   1913 ./hs/src/KitchenSink/Layout/Blog/Analyses/TopicStats.hs
-    82    354   2703 ./hs/src/KitchenSink/Layout/Blog/Analyses/SkyLine.hs
-   159    648   5535 ./hs/src/KitchenSink/Layout/Blog/Analyses/SiteGraph.hs
-    22     85    715 ./hs/src/KitchenSink/Layout/Blog/Analyses/Wordcount.hs
-    85    418   3808 ./hs/src/KitchenSink/Layout/Blog/Analyses/TextRender.hs
-   105    399   3253 ./hs/src/KitchenSink/Layout/Blog/Analyses/ArticleInfos.hs
-  1094   5764  45870 ./hs/src/KitchenSink/Layout/Blog/Fragments.hs
-    90    420   3657 ./hs/src/KitchenSink/Layout/Blog/ArticleTypes.hs
-    60    224   1710 ./hs/src/KitchenSink/Layout/Blog/Metadata.hs
-   800   3406  35425 ./hs/src/KitchenSink/Layout/Blog/Targets.hs
-   181    871   7820 ./hs/src/KitchenSink/Layout/Blog/Destinations.hs
-   142    386   3700 ./hs/src/KitchenSink/Layout/Blog/Summary.hs
-    36    169   1420 ./hs/src/KitchenSink/Layout/Blog/SpecialArticles.hs
-    15     29    703 ./hs/src/KitchenSink/Layout/Blog/Analyses.hs
-   222    916   6284 ./hs/src/KitchenSink/Commonmark/Free.hs
-    61    284   2357 ./hs/src/KitchenSink/Commonmark/BlogHTML.hs
-    55    165   1364 ./hs/src/KitchenSink/Commonmark/HashTag.hs
-    26     81    764 ./hs/src/KitchenSink/Commonmark/Highlighting.hs
-  7967  36638 308239 total
+   209   1147   9045 ./hs/src/KitchenSink/Engine/ForwardAuth.hs
+    81    408   3501 ./hs/src/KitchenSink/Engine/Handlers.hs
+   141    697   5904 ./hs/src/KitchenSink/Engine/OnTheFly.hs
+   161    730   5332 ./hs/src/KitchenSink/Engine/SiteConfig.hs
+   102    454   3697 ./hs/src/KitchenSink/Engine/Init.hs
+   489   2438  22110 ./hs/src/KitchenSink/Engine/MultiSite.hs
+   229   1052   9975 ./hs/src/KitchenSink/Engine/Serve.hs
+   193   1006   7609 ./hs/src/KitchenSink/Engine/Templating.hs
+   286   1402  11337 ./hs/src/KitchenSink/Engine/Auth.hs
+    31     87    778 ./hs/src/KitchenSink/Engine/Api.hs
+   366   2209  17025 ./hs/src/KitchenSink/Engine/Dynamic.hs
+    66    258   2241 ./hs/src/KitchenSink/Engine/SiteBuilder.hs
+   456   2528  19651 ./hs/src/KitchenSink/Engine/SiteLoader.hs
+   153    729   6616 ./hs/src/KitchenSink/Engine/Toolbox.hs
+    95    345   2920 ./hs/src/KitchenSink/Engine/NewArticle.hs
+   114    417   3478 ./hs/src/KitchenSink/Engine/Config.hs
+   236   1225   9804 ./hs/src/KitchenSink/Engine/Acme.hs
+    86    257   2445 ./hs/src/KitchenSink/Engine/MultiSiteConfig.hs
+    33    155   1152 ./hs/src/KitchenSink/Engine/Utils.hs
+    62    248   2281 ./hs/src/KitchenSink/Engine/Counters.hs
+    48    159   1483 ./hs/src/KitchenSink/Engine/Track.hs
+   107    486   4350 ./hs/src/KitchenSink/Engine/Produce.hs
+    34    113    986 ./hs/src/KitchenSink/Engine/Diagnostics.hs
+   203    997   7712 ./hs/src/KitchenSink/Engine/Runtime.hs
+   279   1636  12490 ./hs/src/KitchenSink/Engine/RefreshHook.hs
+  8905  42196 351663 total

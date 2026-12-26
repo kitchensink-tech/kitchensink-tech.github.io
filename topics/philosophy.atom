@@ -28,76 +28,7 @@ text result (e.g., a long output of a command that is too slow to generate).&lt;
 &lt;p&gt;KitchenSink calls &lt;code&gt;dot&lt;/code&gt; to generate under &lt;code&gt;/gen/images/&amp;lt;filename&amp;gt;.png&lt;/code&gt;. There
 is little support to control the command that KitchenSink handles. If you need
 more control, generate pictures aside or use a command-section.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/other-formats.html" rel="alternate"/><summary type="text">There is more to a blog than just CommonMark HTML. This article explains briefly how the KitchenSink engine handles other format.</summary></entry><entry><id>https://kitchensink-tech.github.io/philosophy.html</id><title type="text">The Kitchen Sink philosophy</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;In these pages, I sometimes use “&lt;strong&gt;It’s a kitchen-sink!&lt;/strong&gt;” as a placeholder for
-apologetic or unapologetic statements regarding the lack of sophistication of
-Kitchen-Sink. I lament when something is suboptimal but ought to be improved. I
-duck out when something is suboptimal but ought to be left out scope. Let me
-explain the three Kitchen-Sink tenets.&lt;/p&gt;
-&lt;h2 id="the-kitchen-sink-tenets"&gt;The Kitchen-Sink tenets&lt;/h2&gt;
-&lt;p&gt;The name of the blog-engine is not just a pun about where just dumping files in
-a directory to make a blog. There’s some philosophy behind the name, a
-philosophy that I grew out of experience: a mix of frivolity, defeatism, and
-awe – applied to small static sites and blogs.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Frivolity&lt;/strong&gt;. When you are too lazy to wash and sort plates, you drop them in
-the kitchen sink. You’ll come back later. In short, &lt;em&gt;take it easy&lt;/em&gt;.  The world
-is tough enough to add extra-high expectation onto oneself. Blogging should be
-the similarly lightweight. Unless you want to make a career out of blogging,
-you should be frivolous about your online site.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Defeatism&lt;/strong&gt;. Humans often fall in for the same traps. Rather than doing
-something, we find roundabout ways for not doing them. A sure-fire way for
-engineers to lose time is while trying to organize things in large hierarchies
-and inter-connected ontologies … when there is alomost no content to
-organize. Blogging is the primary use-case for Kitchen-sink. In this context, I
-feel afraid that people spend time organizing and preparing a blog but then
-write no articles. Rather, I think the key value of blogs is in having content
-from people voicing their unique opinions.  If it’s only in text files with no
-colors, then so be it.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Awe&lt;/strong&gt;. I have a huge amount of respect for scrapy and low-tech solutions
-providing outsized results. Such solutions typically &lt;em&gt;do not scale&lt;/em&gt; and require
-engineering to step up in intrisinc (or perceived) quality.  When asked to grow
-a low-tech solution into some more professional service, engineers tend to
-codify processes and invent complex hierarchies before having any content to
-arrange (cf. the above point on defeatism). When approaching the world with a
-frivolous mindset, a tool that only works for the easy-mode will feel awesome
-because these easy problems will be the ones you’ll encounter most of the time.
-Regarding blogging this tenet means that the world improves when articles are
-written, even if these articles lack perfection.&lt;/p&gt;
-&lt;h2 id="implications-of-the-kitchen-sink-tenets-regarding-the-blog-engine"&gt;Implications of the Kitchen Sink tenets regarding the blog engine&lt;/h2&gt;
-&lt;p&gt;There are a few implications and many possible misunderstanding regarding the
-tenets. In particular being &lt;em&gt;frivolous&lt;/em&gt; and in &lt;em&gt;awe&lt;/em&gt; of scrapy solutions looks
-like being in opposition with “professional”.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Organization-wise&lt;/strong&gt;. Kitchen-Sink is not a good fit if you have strong opinions
-about hierarchies of information. Rather, the modus-operandi is: thinking about
-writing something? throw it into the Kitchen Sink.  Where do we put source
-files? in the Kitchen-Sink; where do we put CSS files?  in the Kitchen-Sink;
-where do we save images? in the Kitchen-Sink.  If someone looks for what you
-have written: they can look in the Kitchen Sink. If people do not find what
-they are looking for, then only it may become interesting to add extra
-structure. You may even want to grow out of Kitchen-Sink and it’s fine. The
-Kitchen-Sink philosophy will help you with that because you won’t have annoying
-problems like file conflict names to start with. In short, throw things in the
-Kitchen Sink, it’s easy to remove them from here anyway.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Project-wise.&lt;/strong&gt; I think that there is a distinction between honest but
-hard-to-swallow feedback and contempt or guardkeeping.  Thus, when someone
-approaches Kitchen-Sink saying it is inadequate for their use case: good. When
-someone says the whole project is a waste of time because they already have a
-wash basin: not good.  If we regard time as a scarce resource, then adding
-content to a site is a budget-allocation game where the time-budget is small. I
-can honestly say I’ve lost so much time on &lt;em&gt;modern&lt;/em&gt; or &lt;em&gt;flexible&lt;/em&gt; or
-&lt;em&gt;$marketing-term&lt;/em&gt; tools. I believe a number of websites would benefit from
-having fewer features of the modern web and more content instead. I think the
-web would be better with more ugly websites having great content over pretty
-content-farmed websites.  Markdown is awesome but you would prefer
-something else and do not want to contribute it? well, even though Kitchen-Sink
-could support new formats we’re not chasing features, we’re chasing content.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Technically.&lt;/strong&gt; Being frivolous and in awe of scrapy solutions does not mean
-that Kitchen-Sink should be irritating to use. Usability and correctness are a
-concern, otherwise some &lt;a href="/features.html"&gt;features&lt;/a&gt; like live-reload and the
-section-based format would not exist. Correctness may suffer a bit when things
-lack a good definition or inconsequential (e.g., the word-count not taking
-into account titles in the sections they start – feature or bug, I cannot
-tell, but definitely not a huge deal).&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/philosophy.html" rel="alternate"/><summary type="text">In these pages, I sometimes use "__It's a kitchen-sink!__" as a placeholder for apologetic or unapologetic statements regarding the lack of sophistication of Kitchen-Sink. This article positions a few tenents for Kitchen-Sink, and hopefully helps you get a feel the experience we want to build around this software.</summary></entry><entry><id>https://kitchensink-tech.github.io/design-points.html</id><title type="text">Design points</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="the-default-site-loader-is-a-kitchen-sink"&gt;The default site-loader is a kitchen-sink&lt;/h2&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/other-formats.html" rel="alternate"/><summary type="text">There is more to a blog than just CommonMark HTML. This article explains briefly how the KitchenSink engine handles other format.</summary></entry><entry><id>https://kitchensink-tech.github.io/design-points.html</id><title type="text">Design points</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="the-default-site-loader-is-a-kitchen-sink"&gt;The default site-loader is a kitchen-sink&lt;/h2&gt;
 &lt;p&gt;This tradeoff gave name to the whole tool. In short, KitchenSink loads site
 contents in a directory which has no organization whatsoever.  All files must
 be in a same directory and map to a target based on filenames and filetypes.&lt;/p&gt;
@@ -211,4 +142,73 @@ run the exact same &lt;code&gt;Site → Target → bytes&lt;/code&gt; pipeline �
 request). This is what makes on-the-fly dev-mode rendering and request-time
 dynamic pages possible without a second code path to keep in sync.&lt;/p&gt;
 &lt;/section&gt;&lt;div class="callout callout-note"&gt;&lt;p class="callout-title"&gt;When you might prefer one of the others&lt;/p&gt;&lt;div class="callout-body"&gt;&lt;p&gt;If you want a large theme ecosystem, a big plugin marketplace, non-technical content editors, or a tool with a much bigger community for support, Hugo, Eleventy, Jekyll, and Zola are all solid, more established choices. Kitchen-Sink is a smaller, more opinionated tool, built first for its author’s own blog and now used as the demo of its own input format.&lt;/p&gt;
-&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/comparison.html" rel="alternate"/><summary type="text">An honest, even-handed comparison of Kitchen-Sink against a few well-known static-site generators (Hugo, Eleventy, Jekyll, Zola), and a look at what is actually distinctive about Kitchen-Sink's own design.</summary></entry></feed>
+&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/comparison.html" rel="alternate"/><summary type="text">An honest, even-handed comparison of Kitchen-Sink against a few well-known static-site generators (Hugo, Eleventy, Jekyll, Zola), and a look at what is actually distinctive about Kitchen-Sink's own design.</summary></entry><entry><id>https://kitchensink-tech.github.io/philosophy.html</id><title type="text">The Kitchen Sink philosophy</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;In these pages, I sometimes use “&lt;strong&gt;It’s a kitchen-sink!&lt;/strong&gt;” as a placeholder for
+apologetic or unapologetic statements regarding the lack of sophistication of
+Kitchen-Sink. I lament when something is suboptimal but ought to be improved. I
+duck out when something is suboptimal but ought to be left out scope. Let me
+explain the three Kitchen-Sink tenets.&lt;/p&gt;
+&lt;h2 id="the-kitchen-sink-tenets"&gt;The Kitchen-Sink tenets&lt;/h2&gt;
+&lt;p&gt;The name of the blog-engine is not just a pun about where just dumping files in
+a directory to make a blog. There’s some philosophy behind the name, a
+philosophy that I grew out of experience: a mix of frivolity, defeatism, and
+awe – applied to small static sites and blogs.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Frivolity&lt;/strong&gt;. When you are too lazy to wash and sort plates, you drop them in
+the kitchen sink. You’ll come back later. In short, &lt;em&gt;take it easy&lt;/em&gt;.  The world
+is tough enough to add extra-high expectation onto oneself. Blogging should be
+the similarly lightweight. Unless you want to make a career out of blogging,
+you should be frivolous about your online site.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Defeatism&lt;/strong&gt;. Humans often fall in for the same traps. Rather than doing
+something, we find roundabout ways for not doing them. A sure-fire way for
+engineers to lose time is while trying to organize things in large hierarchies
+and inter-connected ontologies … when there is alomost no content to
+organize. Blogging is the primary use-case for Kitchen-sink. In this context, I
+feel afraid that people spend time organizing and preparing a blog but then
+write no articles. Rather, I think the key value of blogs is in having content
+from people voicing their unique opinions.  If it’s only in text files with no
+colors, then so be it.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Awe&lt;/strong&gt;. I have a huge amount of respect for scrapy and low-tech solutions
+providing outsized results. Such solutions typically &lt;em&gt;do not scale&lt;/em&gt; and require
+engineering to step up in intrisinc (or perceived) quality.  When asked to grow
+a low-tech solution into some more professional service, engineers tend to
+codify processes and invent complex hierarchies before having any content to
+arrange (cf. the above point on defeatism). When approaching the world with a
+frivolous mindset, a tool that only works for the easy-mode will feel awesome
+because these easy problems will be the ones you’ll encounter most of the time.
+Regarding blogging this tenet means that the world improves when articles are
+written, even if these articles lack perfection.&lt;/p&gt;
+&lt;h2 id="implications-of-the-kitchen-sink-tenets-regarding-the-blog-engine"&gt;Implications of the Kitchen Sink tenets regarding the blog engine&lt;/h2&gt;
+&lt;p&gt;There are a few implications and many possible misunderstanding regarding the
+tenets. In particular being &lt;em&gt;frivolous&lt;/em&gt; and in &lt;em&gt;awe&lt;/em&gt; of scrapy solutions looks
+like being in opposition with “professional”.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Organization-wise&lt;/strong&gt;. Kitchen-Sink is not a good fit if you have strong opinions
+about hierarchies of information. Rather, the modus-operandi is: thinking about
+writing something? throw it into the Kitchen Sink.  Where do we put source
+files? in the Kitchen-Sink; where do we put CSS files?  in the Kitchen-Sink;
+where do we save images? in the Kitchen-Sink.  If someone looks for what you
+have written: they can look in the Kitchen Sink. If people do not find what
+they are looking for, then only it may become interesting to add extra
+structure. You may even want to grow out of Kitchen-Sink and it’s fine. The
+Kitchen-Sink philosophy will help you with that because you won’t have annoying
+problems like file conflict names to start with. In short, throw things in the
+Kitchen Sink, it’s easy to remove them from here anyway.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Project-wise.&lt;/strong&gt; I think that there is a distinction between honest but
+hard-to-swallow feedback and contempt or guardkeeping.  Thus, when someone
+approaches Kitchen-Sink saying it is inadequate for their use case: good. When
+someone says the whole project is a waste of time because they already have a
+wash basin: not good.  If we regard time as a scarce resource, then adding
+content to a site is a budget-allocation game where the time-budget is small. I
+can honestly say I’ve lost so much time on &lt;em&gt;modern&lt;/em&gt; or &lt;em&gt;flexible&lt;/em&gt; or
+&lt;em&gt;$marketing-term&lt;/em&gt; tools. I believe a number of websites would benefit from
+having fewer features of the modern web and more content instead. I think the
+web would be better with more ugly websites having great content over pretty
+content-farmed websites.  Markdown is awesome but you would prefer
+something else and do not want to contribute it? well, even though Kitchen-Sink
+could support new formats we’re not chasing features, we’re chasing content.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Technically.&lt;/strong&gt; Being frivolous and in awe of scrapy solutions does not mean
+that Kitchen-Sink should be irritating to use. Usability and correctness are a
+concern, otherwise some &lt;a href="/features.html"&gt;features&lt;/a&gt; like live-reload and the
+section-based format would not exist. Correctness may suffer a bit when things
+lack a good definition or inconsequential (e.g., the word-count not taking
+into account titles in the sections they start – feature or bug, I cannot
+tell, but definitely not a huge deal).&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/philosophy.html" rel="alternate"/><summary type="text">In these pages, I sometimes use "__It's a kitchen-sink!__" as a placeholder for apologetic or unapologetic statements regarding the lack of sophistication of Kitchen-Sink. This article positions a few tenents for Kitchen-Sink, and hopefully helps you get a feel the experience we want to build around this software.</summary></entry></feed>

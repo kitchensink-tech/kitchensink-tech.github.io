@@ -1,0 +1,166 @@
+<!DOCTYPE HTML><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="index, follow"><title>The Kitchen Sink Blog Generator - A team site in a podman container</title><link rel="icon" type="image/x-icon" href="/images/favicon.png"><link rel="canonical" href="https://kitchensink-tech.github.io/podman-image.html"><link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://kitchensink-tech.github.io/atom.xml"><meta name="author" content="Lucas DiCioccio"><meta name="keywords" content="how-to, podman, container, serving, oauth2-proxy, acme"><meta name="description" content="A container image, built with podman, that clones a kitchen-sink site from a private GitHub repository and serves it to a team: sign-in with Google Workspace through oauth2-proxy, and certificates from Let&#39;s Encrypt."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="The Kitchen Sink Blog Generator - A team site in a podman container"><meta name="twitter:site" content="@lucasdicioccio"><meta name="twitter:creator" content="@lucasdicioccio"><meta property="twitter:description" content="A container image, built with podman, that clones a kitchen-sink site from a private GitHub repository and serves it to a team: sign-in with Google Workspace through oauth2-proxy, and certificates from Let&#39;s Encrypt."><meta name="type" property="og:type" content="article"><meta name="title" property="og:title" content="The Kitchen Sink Blog Generator - A team site in a podman container"><meta property="og:site_name" content="The Kitchen Sink Blog Generator"><meta name="url" property="og:url" content="https://kitchensink-tech.github.io/podman-image.html"><meta property="og:description" content="A container image, built with podman, that clones a kitchen-sink site from a private GitHub repository and serves it to a team: sign-in with Google Workspace through oauth2-proxy, and certificates from Let&#39;s Encrypt."><meta name="ks:article_json" content="/json/podman-image.cmark.json"><meta name="ks:article_text" content="/text/podman-image.cmark.text"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Lucas DiCioccio"},"description":"A container image, built with podman, that clones a kitchen-sink site from a private GitHub repository and serves it to a team: sign-in with Google Workspace through oauth2-proxy, and certificates from Let's Encrypt.","headline":"A team site in a podman container","mainEntityOfPage":{"@id":"https://kitchensink-tech.github.io/podman-image.html","@type":"WebPage"},"publisher":{"@type":"Organization","name":"The Kitchen Sink Blog Generator"}}</script><meta name="article:tag" content="how-to"><meta name="article:tag" content="podman"><meta name="article:tag" content="container"><meta name="article:tag" content="serving"><meta name="article:tag" content="oauth2-proxy"><meta name="article:tag" content="acme"><style>@import "/css/dev.css";@import "/css/colors.css";@import "/css/article.css";@import "/css/navigation.css";@import "/css/documentation.css";</style></head><body><nav id="site-navigation" class="nav"><a href="/" class="home-link"><img src="/images/logo.png" alt>Home</a><div id="doc-search" data-index="/json/doc-search.json"><script type="text/javascript" src="/js/doc-search.js" async></script></div></nav><div class="main doc-layout"><nav class="doc-nav"><details class="doc-nav-menu" open><summary class="doc-nav-title">Documentation</summary><p class="doc-nav-group">Getting started</p><ul><li><a href="/getting-started.html">Getting started</a></li></ul><p class="doc-nav-group">Writing pages</p><ul><li><a href="/sections.html">The section-based format</a></li><li><a href="/sections-templating.html">Tramaj sections</a></li><li><a href="/other-formats.html">Other types of files</a></li><li><a href="/kitchen-sink-dot-json.html">The kitchen-sink-dot-json file</a></li></ul><p class="doc-nav-group">Layouts</p><ul><li><a href="/layouts.html">Layouts and extensions</a></li><li><a href="/corporate-components.html">Corporate components</a></li></ul><p class="doc-nav-group">The documentation layout</p><ul><li><a href="/documentation-layout.html">The documentation layout</a></li><li><a href="/documentation-ordering.html">Ordering documentation pages</a></li><li><a href="/documentation-navigation.html">Navigation and search</a></li></ul><p class="doc-nav-group">Serving</p><ul><li><a href="/forward-auth.html">Forward authentication (experimental)</a></li><li><a href="/podman-image.html" class="doc-nav-current" aria-current="page">A team site in a podman container</a></li></ul><p class="doc-nav-group">Internals</p><ul><li><a href="/engine.html">Engine</a></li><li><a href="/development.html">Development</a></li></ul><p class="doc-nav-group">Sponsors</p><ul><li><a href="/sponsors.html">Sponsors</a></li></ul></details></nav><nav class="doc-toc"><p class="doc-toc-title">On this page</p><ul><li class="doc-toc-level-2"><a href="#build">Build</a></li><li class="doc-toc-level-2"><a href="#configure">Configure</a></li><li class="doc-toc-level-2"><a href="#run">Run</a></li><li class="doc-toc-level-2"><a href="#updating-the-site">Updating the site</a></li><li class="doc-toc-level-3"><a href="#on-every-push">On every push</a></li><li class="doc-toc-level-3"><a href="#periodically">Periodically</a></li><li class="doc-toc-level-2"><a href="#things-to-know">Things to know</a></li></ul></nav><article><header class="heading"><h1>A team site in a podman container</h1><p>By <a href="https://twitter.com/lucasdicioccio">@lucasdicioccio</a>, 1025 words, 3 code snippets, 10 links, 0images.</p><div class="topiclist"><div class="topic"><span class="topic-nav topic-prev-link"><a class="topic-nav-link" href="/documentation-navigation.html">‹</a></span><a class="topic-link" href="/topics/how-to.html"><span class="topic-name">how-to</span><span class="topic-count">7/10</span></a><span class="topic-nav topic-next-link"><a class="topic-nav-link" href="/getting-started.html">›</a></span></div></div></header><div class="main-article"><section class="main-section"><p>The <a href="https://github.com/kitchensink-tech/kitchensink/tree/main/deploy/podman"><code>deploy/podman/</code></a>
+directory of the repository builds one image holding <code>kitchen-sink</code>, a pinned
+<a href="https://oauth2-proxy.github.io/oauth2-proxy/">oauth2-proxy</a> release, <code>git</code>
+and graphviz. The container is configured with environment variables and
+secret files only; at start it:</p>
+<ol>
+<li>clones the site’s repository (shallow, one branch or tag);
+</li>
+<li>starts oauth2-proxy on <code>127.0.0.1:4180</code>, mounted at <code>/api/oauth2</code>;
+</li>
+<li>runs <code>kitchen-sink serve --servMode SERVE</code> on the site, with <a href="/forward-auth.html">forward
+authentication</a> against oauth2-proxy (<code>/api/oauth2/</code>
+exempt and proxied to it) and <a href="/features.html#automatic-https-acme">ACME certificates</a>;
+</li>
+<li>watches both processes: when one exits, the container exits, and the
+service manager restarts it.
+</li>
+</ol>
+<p>It is the <a href="/forward-auth.html#google-workspace-via-oauth2-proxy">Google Workspace recipe</a>
+of the forward-authentication page, packaged. One container serves one site;
+the image is built locally, nothing is published to a registry.</p>
+<h2 id="build">Build</h2>
+<p>From the root of a checkout of the repository:</p>
+<p><code>$ podman build -t localhost/kitchen-sink-oauth2 -f deploy/podman/Containerfile .</code></p>
+<p>The first build compiles kitchen-sink and its dependencies with GHC 9.10.3,
+which takes a while; later builds reuse the dependency layer unless the
+<code>.cabal</code> file changes. The versions and checksums of ghcup and oauth2-proxy are
+build arguments at the top of the <code>Containerfile</code>.</p>
+<h2 id="configure">Configure</h2>
+<p>Copy <code>deploy/podman/env.example</code>, which documents every setting, and fill it
+in. The main ones:</p>
+<ul>
+<li><code>KS_GIT_REPO</code>, <code>KS_GIT_REF</code>, <code>KS_SITE_SUBDIR</code>: the repository, its branch
+or tag, and the site’s directory in it.
+</li>
+<li><code>KS_DOMAIN</code>: the public host name.
+</li>
+<li><code>KS_TLS</code>: <code>acme</code> (default) with <code>KS_ACME_CONTACT</code> and <code>KS_ACME_DIRECTORY</code>
+(<code>letsencrypt-staging</code> to try, then <code>letsencrypt</code>); <code>files</code> for certificate
+files; <code>none</code> for plain HTTP behind a proxy that terminates TLS.
+</li>
+<li><code>KS_AUTH</code>: <code>oauth2-proxy</code> (default) or <code>none</code>. With oauth2-proxy,
+<code>KS_OAUTH2_CLIENT_ID</code> and <code>KS_OAUTH2_EMAIL_DOMAINS</code> (who may read the site)
+and/or <code>KS_OAUTH2_AUTHENTICATED_EMAILS_FILE</code>. Any other oauth2-proxy option
+can be passed as an <code>OAUTH2_PROXY_*</code> variable, which oauth2-proxy reads
+itself.
+</li>
+</ul>
+<p>Secrets are files, never environment variables. Create them as podman secrets,
+which are mounted in <code>/run/secrets</code>:</p>
+<ul>
+<li><code>ks-git-token</code>: a fine-grained GitHub token with read-only access to the
+contents of the site’s repository, for an <code>https://</code> URL; or <code>ks-git-ssh-key</code>,
+a read-only deploy key, for a <code>git@github.com:</code> URL (GitHub’s host keys are
+in the image). The token is handed to git by an askpass helper, so it
+appears in no URL, argument or environment.
+</li>
+<li><code>ks-oauth2-client-secret</code>: the secret of the OAuth client.
+</li>
+<li><code>ks-oauth2-cookie-secret</code>: 32 random characters.
+</li>
+</ul>
+<pre><code>podman secret create ks-git-token ./token
+podman secret create ks-oauth2-client-secret ./client-secret
+openssl rand -hex 16 | tr -d '\n' | podman secret create ks-oauth2-cookie-secret -
+</code></pre>
+<p>In the Google Cloud console, the OAuth client is of type “Web application”,
+with the authorized redirect URI <code>https://&lt;KS_DOMAIN&gt;/api/oauth2/callback</code>.</p>
+<p>The site’s own <code>kitchen-sink.json</code> is kept: the container only puts the
+<code>/api/oauth2</code> proxy directive in front of its <code>api</code> directives.</p>
+<h2 id="run">Run</h2>
+<p>The container listens on <code>8443</code> (HTTPS) as an unprivileged user. TLS-ALPN-01
+validates a name by connecting to port 443, so publish the host’s 443 onto it.
+A rootless podman may publish 443 once the host allows it
+(<code>sysctl net.ipv4.ip_unprivileged_port_start=443</code>). Keep the ACME state on a
+volume, or every restart asks for new certificates.</p>
+<pre><code>podman run --detach --name kitchen-sink-site \
+  --env-file ./site.env \
+  --secret ks-git-token \
+  --secret ks-oauth2-client-secret \
+  --secret ks-oauth2-cookie-secret \
+  --publish 443:8443 \
+  --volume kitchen-sink-acme:/var/lib/kitchen-sink/acme \
+  localhost/kitchen-sink-oauth2
+</code></pre>
+<p>For a systemd service, <code>deploy/podman/kitchen-sink-site.container</code> is the same
+as a <a href="https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html">quadlet</a>:
+copy it to <code>~/.config/containers/systemd/</code>, then <code>systemctl --user daemon-reload</code> and <code>systemctl --user start kitchen-sink-site</code>.</p>
+<h2 id="updating-the-site">Updating the site</h2>
+<p>The site is cloned once, at start: restart the container to serve a new
+commit, let a push refresh it (<a href="#on-every-push">below</a>), or pull on a
+period (<a href="#periodically">below</a>). The clone is done by the <code>ks-site-sync</code>
+script of the image, which fetches and, when there is a new commit, resets the
+checkout when it exists; running it in a live container updates the files in
+place, and <code>serve</code> reloads the site by itself:</p>
+<p><code>$ podman exec kitchen-sink-site ks-site-sync</code></p>
+<p>The site’s <code>kitchen-sink.json</code> is only read at start, so a change to it still
+needs a restart.</p>
+<h3 id="on-every-push">On every push</h3>
+<p>The container can run <code>ks-site-sync</code> itself when the repository receives a
+push. Mount a GitHub webhook secret, a bearer token, or both, and <code>serve</code>
+answers a refresh hook at <code>/_kitchen-sink/refresh</code> (<code>KS_REFRESH_PATH</code>):</p>
+<ul>
+<li><strong>A GitHub webhook.</strong> Create the secret, pass it to the container
+(<code>--secret ks-github-webhook-secret</code>, or the commented <code>Secret=</code> line of the
+quadlet), and add a webhook to the repository: payload URL
+<code>https://&lt;KS_DOMAIN&gt;/_kitchen-sink/refresh</code>, content type
+<code>application/json</code>, the same secret, “Just the push event”. GitHub signs each
+delivery (<code>X-Hub-Signature-256</code>); only a push to <code>KS_GIT_REF</code> (or to the
+default branch when it is empty) refreshes, a <code>ping</code> is answered, anything
+else is acknowledged and ignored.
+</li>
+<li><strong>A bearer token</strong> (<code>ks-refresh-token</code>), for a caller that received the push
+itself, e.g. a deployment tool:
+<code>curl -X POST -H &quot;Authorization: Bearer $(cat token)&quot; https://&lt;KS_DOMAIN&gt;/_kitchen-sink/refresh</code>.
+Any authorized call refreshes.
+</li>
+</ul>
+<pre><code>openssl rand -hex 32 | tr -d '\n' | podman secret create ks-github-webhook-secret -
+openssl rand -hex 32 | tr -d '\n' | podman secret create ks-refresh-token -
+</code></pre>
+<p>The hook is checked before the sign-in, with its own secrets, so GitHub can
+reach it on a protected site; any other request on that path, or without a
+valid signature or token, is refused. The answer comes at once and the pull
+runs in the background, two seconds later (<code>KS_REFRESH_DEBOUNCE</code>): the
+triggers that arrive in between give one pull, and pulls never overlap.
+<code>podman logs</code> shows each pull and its outcome.</p>
+<p>Outside the image, the hook is <code>serve</code>’s own: <code>--refreshCommand &lt;shell command&gt;</code> turns it on, with <code>--refreshTokenFile</code> and/or
+<code>--refreshGithubSecretFile</code>, and optionally <code>--refreshPath</code>,
+<code>--refreshGitRef</code> and <code>--refreshDebounce</code>.</p>
+<h3 id="periodically">Periodically</h3>
+<p>Without a webhook (a repository that cannot reach the container, or as a
+safety net next to one), set <code>KS_GIT_PULL_INTERVAL</code>: the container runs
+<code>ks-site-sync</code> on that period, e.g. <code>KS_GIT_PULL_INTERVAL=5m</code> (a number of
+seconds, or a number followed by <code>s</code>, <code>m</code>, <code>h</code> or <code>d</code>; empty, the default,
+turns it off; anything else stops the container at start). The next pull
+starts that long after the previous one ended. Each pull is logged, with the
+new commit and its subject when the checkout moved:</p>
+<p><code>ks-site-sync: updated 1a2b3c4 -&gt; 5d6e7f8: Fix the team page</code></p>
+<p>A failed fetch (the repository unreachable, a revoked token, or a fetch that
+takes longer than <code>KS_GIT_FETCH_TIMEOUT</code>, <code>5m</code> by default) leaves the checkout
+as it was, so the last good commit keeps being served, and the next period tries again. Pulls
+never overlap, also with the refresh hook: a push received during a pull is
+pulled right after it.</p>
+<h2 id="things-to-know">Things to know</h2>
+<ul>
+<li><strong>The repository is trusted.</strong> A site’s
+<a href="/sections.html">generator sections</a> run commands, inside the container, at
+load time. Only point the image at a repository whose writers you trust
+with that container.
+</li>
+<li><strong>Until the first certificate arrives, HTTPS handshakes fail.</strong> Watch the
+logs (<code>podman logs kitchen-sink-site</code>) and start with <code>letsencrypt-staging</code>.
+</li>
+<li><strong><code>/status</code> and <code>/metrics</code> are behind the sign-in</strong>, like every page (see the
+<a href="/forward-auth.html#known-limits">known limits</a> of forward authentication).
+</li>
+<li><strong>Testing locally.</strong> <code>bash scripts/podman-smoke-test.sh</code> builds the image,
+commits a scaffolded site to a local repository, and runs the container on
+it, without authentication and then with oauth2-proxy and a made-up Google
+client (checking the redirect to the sign-in, the exempt <code>/api/oauth2/</code>
+routes, and <code>ks-site-sync</code>), and then with a periodic pull. It talks neither to Google nor to an ACME
+server.
+</li>
+</ul>
+</section></div><nav class="doc-pager"><div class="doc-prev"><span class="doc-pager-label">Previous: </span><a href="/forward-auth.html">Forward authentication (experimental)</a></div><div class="doc-next"><span class="doc-pager-label">Next: </span><a href="/engine.html">Engine</a></div></nav><footer class="footing"><div class="social-links"><a href="https://twitter.com/lucasdicioccio">twitter</a><a href="https://github.com/lucasdicioccio">github</a><a href="https://linkedin.com/in/lucasdicioccio">linkedin</a></div></footer></article></div></body></html>

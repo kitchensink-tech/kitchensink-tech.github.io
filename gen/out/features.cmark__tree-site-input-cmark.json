@@ -12,6 +12,7 @@
     {"type":"file","name":"auto-reload-002-liveedit.mp4"},
     {"type":"file","name":"auto-reload-002-liveedit.webm"},
     {"type":"file","name":"autoreload.js"},
+    {"type":"file","name":"chromeless-article-layout.cmark"},
     {"type":"file","name":"colors.css"},
     {"type":"file","name":"comparison.cmark"},
     {"type":"file","name":"copy-snippets.js"},
@@ -34,6 +35,7 @@
     {"type":"file","name":"features-001-targetsizes-timeseries.png"},
     {"type":"file","name":"features-002-dot-demo.dot"},
     {"type":"file","name":"features.cmark"},
+    {"type":"file","name":"forward-auth.cmark"},
     {"type":"file","name":"getting-started.cmark"},
     {"type":"file","name":"glossary.cmark"},
     {"type":"file","name":"googlebd11be407c1a85ac.html"},
@@ -49,16 +51,18 @@
     {"type":"file","name":"one-time-commands-001-produce.webm"},
     {"type":"file","name":"other-formats.cmark"},
     {"type":"file","name":"philosophy.cmark"},
+    {"type":"file","name":"podman-image.cmark"},
     {"type":"file","name":"robots.txt"},
     {"type":"file","name":"search-box.js"},
     {"type":"file","name":"sections.cmark"},
     {"type":"file","name":"sections-templating.cmark"},
     {"type":"file","name":"shared.cmark-tramaj"},
+    {"type":"file","name":"sponsors.cmark"},
     {"type":"file","name":"topicgraph.js"},
     {"type":"file","name":"topics.cmark"},
     {"type":"file","name":"topics.css"},
     {"type":"file","name":"wishlist.cmark"}
   ]}
 ,
-  {"type":"report","directories":1,"files":58}
+  {"type":"report","directories":1,"files":62}
 ]

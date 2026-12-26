@@ -78,6 +78,13 @@ GET /js/search-box.js
   Accept: */*
   Status: 200 OK 0.000694164s
 &lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Pages that Kitchen-Sink renders (articles, the index, topic and hashtag
+listings) also answer at their URL without the &lt;code&gt;.html&lt;/code&gt; extension: &lt;code&gt;/features&lt;/code&gt;
+serves the same page as &lt;code&gt;/features.html&lt;/code&gt;. The &lt;code&gt;.html&lt;/code&gt; URL still wins when both
+exist, raw &lt;code&gt;.html&lt;/code&gt; files copied from the source directory are not aliased, and
+generated links, the sitemap and the atom feed keep the &lt;code&gt;.html&lt;/code&gt; URLs. &lt;code&gt;produce&lt;/code&gt;
+writes nothing extra for this: most static hosts already map &lt;code&gt;/foo&lt;/code&gt; to
+&lt;code&gt;foo.html&lt;/code&gt;.&lt;/p&gt;
 &lt;p&gt;Kitchen-Sink also supports HTTPS via TLS .pem key and certificate files.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --outDir website-www --servMode SERVE --httpsPort 443 --tlsCertFile &amp;lt;mycert.pem&amp;gt; --tlsKeyFile &amp;lt;key.pem&amp;gt;&lt;/code&gt;&lt;/p&gt;
 &lt;p&gt;Note that if you run both HTTP and HTTPS the listening ports should differ.
@@ -86,19 +93,94 @@ Plain-text (a.k.a., insecure connections) are disabled on the TLS server.&lt;/p&
 &lt;h4 id="automatic-https-acme"&gt;automatic HTTPS (ACME)&lt;/h4&gt;
 &lt;p&gt;Instead of certificate files, Kitchen-Sink can obtain its certificates from an
 ACME server such as &lt;a href="https://letsencrypt.org/"&gt;Let’s Encrypt&lt;/a&gt;, keep them on
-disk and renew them before they expire, in the spirit of Caddy. It uses
-TLS-ALPN-01 challenges (RFC 8737): the ACME server validates a domain by
-connecting to port 443 of that domain, and the HTTPS server answers the
-challenge itself, so no port 80 is needed. This is built on the
-&lt;a href="https://lucasdicioccio.github.io/acme-not-a-joke/"&gt;acme-not-a-joke&lt;/a&gt;
-libraries.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --acmeDomain example.com --acmeContact certmaster@example.com --acmeDirectory letsencrypt --acmeStateDir /var/lib/kitchen-sink/acme&lt;/code&gt;&lt;/p&gt;
+disk and renew them before they expire, in the spirit of Caddy. This is built
+on the &lt;a href="https://lucasdicioccio.github.io/acme-not-a-joke/"&gt;acme-not-a-joke&lt;/a&gt;
+libraries. The ACME server first checks that the daemon answers for the
+domain, with one of two challenges:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;TLS-ALPN-01&lt;/strong&gt; (RFC 8737, the default): it connects to port 443 of the
+domain, and the HTTPS server answers the challenge itself. No port 80 is
+needed.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HTTP-01&lt;/strong&gt; (RFC 8555), with &lt;code&gt;--acmeChallenge http-01&lt;/code&gt;: it fetches
+&lt;code&gt;http://&amp;lt;domain&amp;gt;/.well-known/acme-challenge/&amp;lt;token&amp;gt;&lt;/code&gt; on port 80, and the
+HTTP server answers it.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h5 id="what-has-been-tried"&gt;what has been tried&lt;/h5&gt;
+&lt;p&gt;Both challenges have been seen to work with Let’s Encrypt, but Kitchen-Sink has
+only used HTTP-01 with its staging server (as of 26 December 2026):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;TLS-ALPN-01, published packages, staging&lt;/strong&gt;: with kitchen-sink 0.3.0.0,
+acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and
+acme-not-a-joke-warp 0.1.0.0, a new site got a certificate from Let’s
+Encrypt’s staging server about 15 seconds after it started, and served it on
+port 443.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;TLS-ALPN-01, earlier patched build, production&lt;/strong&gt;: on 23 December 2026, a
+public site got a trusted certificate from Let’s Encrypt’s production server.
+That build already had the fix released since in acme-not-a-joke-wai 0.1.0.1.
+The site shares port 443 with others, behind an nginx that passes
+connections on by server name without decrypting them. On staging, a forced
+renewal was served about three seconds later, without a restart.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HTTP-01, main branch before the 0.4.0.0 release, staging&lt;/strong&gt;: Kitchen-Sink
+got a first certificate, then served the certificate of one forced renewal
+without a restart. It has not ordered a production certificate with HTTP-01.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HTTP-01, the acme-not-a-joke libraries alone, production&lt;/strong&gt;: a small program
+using the published libraries, without Kitchen-Sink, got a trusted
+certificate from the production server in 17 seconds, after a first order and
+forced renewals on staging. It ran behind an nginx that passes on only the
+challenge path.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Not checked yet:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;with Kitchen-Sink: a production certificate with HTTP-01, or with the
+published packages;
+&lt;/li&gt;
+&lt;li&gt;a renewal that is due (the ones above were forced), and the renewal of a
+production certificate;
+&lt;/li&gt;
+&lt;li&gt;validation over IPv6;
+&lt;/li&gt;
+&lt;li&gt;with HTTP-01: what happens when port 80 is closed, and several names in one
+certificate (Kitchen-Sink orders one certificate per name).
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;When the ACME server refuses a challenge, the log only says that it could not
+validate it, without the server’s reason.&lt;/p&gt;
+&lt;h5 id="versions-needed"&gt;versions needed&lt;/h5&gt;
+&lt;p&gt;Use kitchen-sink 0.4.0.0 or later, for both challenges:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ cabal update &amp;amp;&amp;amp; cabal install kitchen-sink&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;It is the first release with HTTP-01 (&lt;code&gt;--acmeChallenge&lt;/code&gt;), and it only accepts
+library versions that can get a certificate:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;acme-not-a-joke 0.3 or later: with 0.2.0.0, an order on Let’s Encrypt’s
+staging server failed with &lt;code&gt;could not read authorization&lt;/code&gt;;
+&lt;/li&gt;
+&lt;li&gt;acme-not-a-joke-wai 0.1.0.1 or later: 0.1.0.0 cannot get a certificate with
+TLS-ALPN-01.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h5 id="using-it"&gt;using it&lt;/h5&gt;
+&lt;p&gt;With TLS-ALPN-01, port 443 of the domain must reach Kitchen-Sink:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --acmeDomain example.org --acmeContact certmaster@example.org --acmeDirectory letsencrypt-staging --acmeStateDir /var/lib/kitchen-sink/acme-staging&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;With HTTP-01, port 80 of the domain must reach it, and the site is served on
+port 443 as well:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --acmeChallenge http-01 --acmeDomain example.org --acmeContact certmaster@example.org --acmeDirectory letsencrypt-staging --acmeStateDir /var/lib/kitchen-sink/acme-staging&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;Once this works, switch to &lt;code&gt;--acmeDirectory letsencrypt&lt;/code&gt; with another
+&lt;code&gt;--acmeStateDir&lt;/code&gt;: a stored staging certificate would otherwise be kept until
+its renewal.&lt;/p&gt;
+&lt;p&gt;The options:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;--acmeDomain &amp;lt;name&amp;gt;&lt;/code&gt; turns ACME on, repeat it for several names (one
 certificate per name; the first one is presented to clients asking for no
 name or an unknown one). The HTTPS port then defaults to 443, the only one
-the ACME server connects to: use &lt;code&gt;--httpsPort&lt;/code&gt; only when something forwards
-port 443 to another port without terminating TLS. It cannot be combined with
+the ACME server connects to for TLS-ALPN-01: use &lt;code&gt;--httpsPort&lt;/code&gt; only when
+something forwards port 443 to another port without terminating TLS. It
+cannot be combined with
 &lt;code&gt;--tlsCertFile&lt;/code&gt;/&lt;code&gt;--tlsKeyFile&lt;/code&gt;.
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;--acmeDirectory&lt;/code&gt; is required: &lt;code&gt;letsencrypt&lt;/code&gt;, &lt;code&gt;letsencrypt-staging&lt;/code&gt; (its
@@ -114,22 +196,49 @@ Using an ACME server means agreeing to its terms of service.
 &lt;code&gt;./acme-state&lt;/code&gt;). Keep it across restarts: a stored certificate is served
 right away and only renewed when two thirds of its validity have elapsed.
 &lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--acmeChallenge&lt;/code&gt; picks the challenge type: &lt;code&gt;tls-alpn-01&lt;/code&gt; (the default) or
+&lt;code&gt;http-01&lt;/code&gt;. Use &lt;code&gt;http-01&lt;/code&gt; when port 443 is behind something that does not
+pass the &lt;code&gt;acme-tls/1&lt;/code&gt; protocol through (e.g. a TLS-terminating load
+balancer) but port 80 reaches Kitchen-Sink. With &lt;code&gt;http-01&lt;/code&gt;, the HTTP port
+defaults to 80, the only one the ACME server fetches challenges from: use
+&lt;code&gt;--httpPort&lt;/code&gt; only when something forwards port 80 to another port. The
+challenge requests are answered before forward-auth, the
+&lt;a href="/podman-image.html#on-every-push"&gt;refresh hook&lt;/a&gt; and every site’s routing;
+any other request on HTTP is served as usual.
+&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Until the first certificate is obtained, TLS handshakes for that name fail.
 A failure to get a certificate does not stop the daemon: it is logged and
 retried later, with an increasing delay. The machine must be reachable from
-the Internet on port 443 under each domain name.&lt;/p&gt;
-&lt;p&gt;The &lt;code&gt;multisite&lt;/code&gt; command takes &lt;code&gt;--acmeContact&lt;/code&gt;, &lt;code&gt;--acmeDirectory&lt;/code&gt; and
-&lt;code&gt;--acmeStateDir&lt;/code&gt; too, and a TLS stanza of its JSON configuration asks for ACME
+the Internet under each domain name on port 443 (&lt;code&gt;tls-alpn-01&lt;/code&gt;) or port 80
+(&lt;code&gt;http-01&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;multisite&lt;/code&gt; command takes &lt;code&gt;--acmeContact&lt;/code&gt;, &lt;code&gt;--acmeDirectory&lt;/code&gt;,
+&lt;code&gt;--acmeStateDir&lt;/code&gt; and &lt;code&gt;--acmeChallenge&lt;/code&gt; too (the challenge type applies to
+every ACME domain of the daemon), and a TLS stanza of its JSON configuration asks for ACME
 certificates with an &lt;code&gt;AcmeCertificate&lt;/code&gt; source, for its &lt;code&gt;sniDomains&lt;/code&gt; (or the
 site’s &lt;code&gt;domain&lt;/code&gt; when they are &lt;code&gt;null&lt;/code&gt;):&lt;/p&gt;
-&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;example.com&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;www.example.com&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;example.org&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;www.example.org&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;certificate&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;AcmeCertificate&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
 &lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;Sites with certificate files (&lt;code&gt;CertificateFileSource&lt;/code&gt;) and sites with ACME
 certificates can share one daemon; a name listed with both is served from its
 files. With ACME, &lt;code&gt;multisite&lt;/code&gt; serves HTTPS even without
 &lt;code&gt;--tlsCertFile&lt;/code&gt;/&lt;code&gt;--tlsKeyFile&lt;/code&gt;: a client asking for an unknown name then gets
 the certificate of the first ACME domain.&lt;/p&gt;
+&lt;h4 id="experimental-forward-authentication"&gt;[experimental] forward authentication&lt;/h4&gt;
+&lt;p&gt;Kitchen-Sink can ask an external authentication service (oauth2-proxy,
+Authelia, Pomerium, or a small service of your own) before serving anything,
+the way Traefik’s ForwardAuth or nginx’s &lt;code&gt;auth_request&lt;/code&gt; do: a &lt;code&gt;2xx&lt;/code&gt; answer
+serves the request, any other answer (a redirect to a login page, a &lt;code&gt;401&lt;/code&gt;) is
+returned to the client as is, and an auth service that cannot be reached gives
+a &lt;code&gt;503&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --httpPort 7655 --forwardAuthUrl http://127.0.0.1:4180/oauth2/auth --forwardAuthHeader X-Forwarded-User&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;With &lt;code&gt;multisite&lt;/code&gt;, each site of the JSON configuration can carry its own
+optional &lt;code&gt;forwardAuth&lt;/code&gt; field, so protected and public sites share one daemon.
+Path prefixes can be exempted from the check (&lt;code&gt;--forwardAuthExempt /api/oauth2/&lt;/code&gt;, or the &lt;code&gt;exemptPrefixes&lt;/code&gt; field), matched at segment boundaries,
+so that the auth service’s own sign-in and callback routes can be proxied on
+the protected host. This feature is experimental: see &lt;a href="/forward-auth.html"&gt;forward
+authentication&lt;/a&gt; for the details, a multisite example, a
+Google Workspace recipe with oauth2-proxy, and its known limits.&lt;/p&gt;
 &lt;h4 id="auto-reload"&gt;auto-reload&lt;/h4&gt;
 &lt;p&gt;The executable server has a special API route with a mechanism to wait for changes
 of source files on the file-system.  We also bundle a &lt;a href="/js/autoreload.js"&gt;small JavaScript&lt;/a&gt; that

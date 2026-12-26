@@ -1,34 +1,95 @@
-<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title type="text">The Kitchen Sink Blog Generator</title><id>https://kitchensink-tech.github.io/atom.xml</id><updated>1970-01-01T00:00:00Z</updated><entry><id>https://kitchensink-tech.github.io/documentation-layout.html</id><title type="text">The documentation layout</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Set the layout of a page to &lt;code&gt;documentation&lt;/code&gt; to render it as a page of a
-documentation. This very page is written with it: one sidebar lists the pages
-of the documentation, the other one lists the headings of the page (on a narrow
-screen both move above the content), the header has a search box, and the links
-at the bottom lead to the previous and next pages of the documentation.&lt;/p&gt;
-&lt;h2 id="using-the-layout"&gt;Using the layout&lt;/h2&gt;
-&lt;p&gt;In the &lt;code&gt;base:build-info.json&lt;/code&gt; section of a page, use the &lt;code&gt;documentation&lt;/code&gt;
-layout and, optionally, a &lt;code&gt;group&lt;/code&gt; and an &lt;code&gt;order&lt;/code&gt;:&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title type="text">The Kitchen Sink Blog Generator</title><id>https://kitchensink-tech.github.io/atom.xml</id><updated>2026-12-05T00:00:00Z</updated><entry><id>https://kitchensink-tech.github.io/chromeless-article-layout.html</id><title type="text">The chromeless-article layout</title><updated>2026-12-05T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="the-chromeless-article-layout"&gt;The chromeless-article layout&lt;/h2&gt;
+&lt;p&gt;This page is itself written with the &lt;code&gt;chromeless-article&lt;/code&gt; layout, which is
+why it has no navigation bar, no search box and no footer.&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;=base:build-info.json
-{&amp;quot;layout&amp;quot;:&amp;quot;documentation&amp;quot;
+{&amp;quot;layout&amp;quot;:&amp;quot;chromeless-article&amp;quot;
 ,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;
-,&amp;quot;group&amp;quot;:&amp;quot;The documentation layout&amp;quot;
-,&amp;quot;order&amp;quot;:30
 }
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;Then import the stylesheet of the layout next to the other ones, in a
-&lt;code&gt;base:main-css.css&lt;/code&gt; section:&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;@import &amp;quot;/css/documentation.css&amp;quot;;
-&lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;You can also start such a page with
-&lt;code&gt;kitchen-sink newarticle --layout documentation&lt;/code&gt;.&lt;/p&gt;
-&lt;h2 id="the-table-of-contents"&gt;The table of contents&lt;/h2&gt;
-&lt;p&gt;The table of contents lists the second and third level headings (&lt;code&gt;#&lt;/code&gt; and &lt;code&gt;##&lt;/code&gt;
-in the markdown of the &lt;code&gt;main-content&lt;/code&gt; sections). A page without any heading has
-no table of contents.&lt;/p&gt;
-&lt;h2 id="moving-between-pages"&gt;Moving between pages&lt;/h2&gt;
-&lt;p&gt;All the pages that use the &lt;code&gt;documentation&lt;/code&gt; layout are part of one
-documentation, sorted as explained in &lt;a href="/documentation-ordering.html"&gt;ordering documentation
-pages&lt;/a&gt;. Each page lists them all, see &lt;a href="/documentation-navigation.html"&gt;navigation
-and search&lt;/a&gt;.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-layout.html" rel="alternate"/><summary type="text">A layout for technical documentation: the list of the pages, a search box, a table of contents of the page, and links to the previous and next pages.</summary></entry><entry><id>https://kitchensink-tech.github.io/features.html</id><title type="text">Feature list</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Kitchen-Sink consists of two related components:&lt;/p&gt;
+&lt;h3 id="what-it-is-for"&gt;What it is for&lt;/h3&gt;
+&lt;p&gt;Some sites bring their own header, menu and footer (in the page’s
+&lt;code&gt;main-content&lt;/code&gt;, in their own CSS, or added after Kitchen-Sink by another
+tool). For pages of the site itself they can use the &lt;code&gt;listing&lt;/code&gt; layout, whose
+body is only the main content. But &lt;code&gt;listing&lt;/code&gt; describes a page of the site:
+its OpenGraph type is &lt;code&gt;website&lt;/code&gt; and its JSON-LD a &lt;code&gt;WebPage&lt;/code&gt;, without author
+or publication date, which is wrong for a blog post.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;chromeless-article&lt;/code&gt; is the same bare body for a piece of writing.&lt;/p&gt;
+&lt;h3 id="what-it-renders"&gt;What it renders&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The body is the page’s &lt;code&gt;main-content&lt;/code&gt; only, inside
+&lt;code&gt;&amp;lt;div id=&amp;quot;listing&amp;quot; class=&amp;quot;chromeless-article&amp;quot;&amp;gt;&lt;/code&gt;: the same element as
+&lt;code&gt;listing&lt;/code&gt; (so existing CSS keeps working), with a class to tell them apart.
+&lt;/li&gt;
+&lt;li&gt;No site navigation, menu, search box or footer. Hence no
+&lt;code&gt;search-box.js&lt;/code&gt; script either, and none of the JSON indexes that script
+fetches are requested by the page.
+&lt;/li&gt;
+&lt;li&gt;No article header (byline, date, topics), glossary or article footer:
+write them in the main content if you want them.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="its-metadata"&gt;Its metadata&lt;/h3&gt;
+&lt;p&gt;The &lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt; is an article’s, as with the &lt;code&gt;article&lt;/code&gt; layout:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;og:type&lt;/code&gt; is &lt;code&gt;article&lt;/code&gt;, with &lt;code&gt;article:published_time&lt;/code&gt; (and
+&lt;code&gt;article:modified_time&lt;/code&gt;) from the preamble’s &lt;code&gt;date&lt;/code&gt; (and &lt;code&gt;updated&lt;/code&gt;);
+&lt;/li&gt;
+&lt;li&gt;the JSON-LD is a &lt;code&gt;BlogPosting&lt;/code&gt; with the preamble’s &lt;code&gt;title&lt;/code&gt; as &lt;code&gt;headline&lt;/code&gt;,
+its &lt;code&gt;author&lt;/code&gt; and, when the preamble has a &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;datePublished&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Like an &lt;code&gt;article&lt;/code&gt;, the page is listed in the sitemap, the feeds and the
+article listings. The layout accepts the &lt;code&gt;Public&lt;/code&gt; and &lt;code&gt;Upcoming&lt;/code&gt; publication
+statuses (an &lt;code&gt;Upcoming&lt;/code&gt; one is &lt;code&gt;noindex&lt;/code&gt; as usual).&lt;/p&gt;
+&lt;p&gt;&lt;a href="/sponsors.html"&gt;Sponsors&lt;/a&gt;&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/chromeless-article-layout.html" rel="alternate"/><summary type="text">The `chromeless-article` layout renders an article with none of Kitchen-Sink's own page chrome, while keeping the metadata of an article (OpenGraph type `article`, JSON-LD `BlogPosting`).</summary></entry><entry><id>https://kitchensink-tech.github.io/other-formats.html</id><title type="text">Other types of files</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Besides generating content from &lt;code&gt;.cmark&lt;/code&gt; &lt;a href="/sections.html"&gt;section-based&lt;/a&gt; files,
+KitchenSink also copies some video and images, and knows how to call in some
+generators for very specific formats.&lt;/p&gt;
+&lt;h3 id="videos"&gt;videos&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.webm&lt;/code&gt; and &lt;code&gt;.mp4&lt;/code&gt; files under &lt;code&gt;/videos&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="sounds"&gt;sounds&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.ogg&lt;/code&gt;, &lt;code&gt;flac&lt;/code&gt;, &lt;code&gt;.wav&lt;/code&gt;, &lt;code&gt;.midi&lt;/code&gt;, and &lt;code&gt;.mp3&lt;/code&gt; files under &lt;code&gt;/videos&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="images"&gt;images&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.jpg&lt;/code&gt;, &lt;code&gt;.jpeg&lt;/code&gt;, &lt;code&gt;.png&lt;/code&gt;, &lt;code&gt;.gif&lt;/code&gt;, &lt;code&gt;.svg&lt;/code&gt;, &lt;code&gt;.webp&lt;/code&gt;, &lt;code&gt;.avif&lt;/code&gt;, and &lt;code&gt;.ico&lt;/code&gt; files under &lt;code&gt;/images&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="documents"&gt;documents&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.pdf&lt;/code&gt; files under &lt;code&gt;/docs&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="html"&gt;HTML&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.html&lt;/code&gt; files under &lt;code&gt;/&lt;/code&gt; that is, with no prefix.&lt;/p&gt;
+&lt;p&gt;The main use-case is to allow porting some other website to KitchenSink, starting from some imported &lt;code&gt;.html&lt;/code&gt;
+Other usages could be to support things like webmaster-verification tools on Google.&lt;/p&gt;
+&lt;p&gt;&lt;span class="emoji" data-emoji="warning"&gt;⚠️&lt;/span&gt; there is no conflict detection yet so avoid having a &lt;code&gt;.cmark&lt;/code&gt; matching a &lt;code&gt;.html&lt;/code&gt; file or you risk inconsistencies.&lt;/p&gt;
+&lt;p&gt;&lt;span class="emoji" data-emoji="warning"&gt;⚠️&lt;/span&gt; a raw &lt;code&gt;.html&lt;/code&gt; file is copied verbatim, so any &lt;code&gt;href&lt;/code&gt;/&lt;code&gt;src&lt;/code&gt; it contains is not rewritten for &lt;a href="/kitchen-sink-dot-json.html"&gt;&lt;code&gt;basePath&lt;/code&gt;&lt;/a&gt; the way generated pages and markdown links are — there is no static analysis over hand-written HTML to safely tell a root-relative link from, say, a snippet of markup you genuinely want left alone. The same is true of raw HTML embedded directly in a &lt;code&gt;main-content&lt;/code&gt;/&lt;code&gt;summary&lt;/code&gt; markdown section (an &lt;code&gt;&amp;lt;iframe src=&amp;quot;/foo.html&amp;quot;&amp;gt;&lt;/code&gt;, say). If you need such a link to follow the site’s &lt;code&gt;basePath&lt;/code&gt;, generate that HTML via a &lt;a href="/sections-templating.html"&gt;&lt;code&gt;.tramaj-doc&lt;/code&gt; section&lt;/a&gt; referencing &lt;code&gt;$ctx.pathPrefix&lt;/code&gt; instead of hand-typing it.&lt;/p&gt;
+&lt;h3 id="javascript"&gt;javascript&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.js&lt;/code&gt; files under &lt;code&gt;/js&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="webfonts"&gt;webfonts&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.ttf&lt;/code&gt; and &lt;code&gt;.woff2&lt;/code&gt; files under &lt;code&gt;/webfonts&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="so-called-raw-files"&gt;So-called raw files&lt;/h3&gt;
+&lt;p&gt;KitchenSink copies &lt;code&gt;.txt&lt;/code&gt;, &lt;code&gt;.json&lt;/code&gt;, &lt;code&gt;.csv&lt;/code&gt;, and &lt;code&gt;.dhall&lt;/code&gt; files under &lt;code&gt;/raw&lt;/code&gt; &lt;strong&gt;excepts for robots.txt, webfinger.json, and kitchen-sink.json&lt;/strong&gt;. I use this feature for attaching datasets or showing a long
+text result (e.g., a long output of a command that is too slow to generate).&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;exception&lt;/strong&gt;. The file &lt;code&gt;robots.txt&lt;/code&gt; stays at the root of the output dir to meet the &lt;a href="https://en.wikipedia.org/wiki/Robots_exclusion_standard"&gt;robots exclusion standard&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;exception&lt;/strong&gt;. The file &lt;code&gt;webfinger.json&lt;/code&gt; is served at &lt;code&gt;/.well-known/webfinger&lt;/code&gt; (no &lt;code&gt;.json&lt;/code&gt; extension, per &lt;a href="https://www.rfc-editor.org/rfc/rfc7033"&gt;RFC 7033&lt;/a&gt;) with content-type &lt;code&gt;application/jrd+json&lt;/code&gt;, instead of &lt;code&gt;/raw/webfinger.json&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="graphviz-dot-files"&gt;GraphViz dot files&lt;/h3&gt;
+&lt;p&gt;KitchenSink calls &lt;code&gt;dot&lt;/code&gt; to generate under &lt;code&gt;/gen/images/&amp;lt;filename&amp;gt;.png&lt;/code&gt;. There
+is little support to control the command that KitchenSink handles. If you need
+more control, generate pictures aside or use a command-section.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/other-formats.html" rel="alternate"/><summary type="text">There is more to a blog than just CommonMark HTML. This article explains briefly how the KitchenSink engine handles other format.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-ordering.html</id><title type="text">Ordering documentation pages</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;The list of pages and the previous and next links of a &lt;a href="/documentation-layout.html"&gt;documentation
+page&lt;/a&gt; follow the order of the pages that use the
+&lt;code&gt;documentation&lt;/code&gt; layout, and only those.&lt;/p&gt;
+&lt;h2 id="the-order-field"&gt;The order field&lt;/h2&gt;
+&lt;p&gt;The optional &lt;code&gt;order&lt;/code&gt; number of the &lt;code&gt;base:build-info.json&lt;/code&gt; section gives the
+position of a page: pages with a smaller number come first.&lt;/p&gt;
+&lt;h2 id="pages-without-an-order"&gt;Pages without an order&lt;/h2&gt;
+&lt;p&gt;Pages without an &lt;code&gt;order&lt;/code&gt; come after the numbered ones, sorted by title. A
+documentation where no page has an &lt;code&gt;order&lt;/code&gt; is thus sorted by title.&lt;/p&gt;
+&lt;h2 id="groups"&gt;Groups&lt;/h2&gt;
+&lt;p&gt;The optional &lt;code&gt;group&lt;/code&gt; of the &lt;code&gt;base:build-info.json&lt;/code&gt; section is the name of the
+group a page is listed under. The pages of a group are always listed together:
+a group stands where its first page does, and its other pages follow in order.
+Pages without a &lt;code&gt;group&lt;/code&gt; form a group of their own, listed without a name.&lt;/p&gt;
+&lt;h2 id="publication-status"&gt;Publication status&lt;/h2&gt;
+&lt;p&gt;The order only decides where a page stands among the others. A page follows the
+publication status rules of any other layout.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-ordering.html" rel="alternate"/><summary type="text">How the pages of the documentation layout are sorted.</summary></entry><entry><id>https://kitchensink-tech.github.io/features.html</id><title type="text">Feature list</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Kitchen-Sink consists of two related components:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;i. a set of &lt;em&gt;libraries&lt;/em&gt; (at the time of writing, everything is packed in a single library: it’s a kitchen sink afterall)
 &lt;/li&gt;
@@ -108,6 +169,13 @@ GET /js/search-box.js
   Accept: */*
   Status: 200 OK 0.000694164s
 &lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Pages that Kitchen-Sink renders (articles, the index, topic and hashtag
+listings) also answer at their URL without the &lt;code&gt;.html&lt;/code&gt; extension: &lt;code&gt;/features&lt;/code&gt;
+serves the same page as &lt;code&gt;/features.html&lt;/code&gt;. The &lt;code&gt;.html&lt;/code&gt; URL still wins when both
+exist, raw &lt;code&gt;.html&lt;/code&gt; files copied from the source directory are not aliased, and
+generated links, the sitemap and the atom feed keep the &lt;code&gt;.html&lt;/code&gt; URLs. &lt;code&gt;produce&lt;/code&gt;
+writes nothing extra for this: most static hosts already map &lt;code&gt;/foo&lt;/code&gt; to
+&lt;code&gt;foo.html&lt;/code&gt;.&lt;/p&gt;
 &lt;p&gt;Kitchen-Sink also supports HTTPS via TLS .pem key and certificate files.&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --outDir website-www --servMode SERVE --httpsPort 443 --tlsCertFile &amp;lt;mycert.pem&amp;gt; --tlsKeyFile &amp;lt;key.pem&amp;gt;&lt;/code&gt;&lt;/p&gt;
 &lt;p&gt;Note that if you run both HTTP and HTTPS the listening ports should differ.
@@ -116,19 +184,94 @@ Plain-text (a.k.a., insecure connections) are disabled on the TLS server.&lt;/p&
 &lt;h4 id="automatic-https-acme"&gt;automatic HTTPS (ACME)&lt;/h4&gt;
 &lt;p&gt;Instead of certificate files, Kitchen-Sink can obtain its certificates from an
 ACME server such as &lt;a href="https://letsencrypt.org/"&gt;Let’s Encrypt&lt;/a&gt;, keep them on
-disk and renew them before they expire, in the spirit of Caddy. It uses
-TLS-ALPN-01 challenges (RFC 8737): the ACME server validates a domain by
-connecting to port 443 of that domain, and the HTTPS server answers the
-challenge itself, so no port 80 is needed. This is built on the
-&lt;a href="https://lucasdicioccio.github.io/acme-not-a-joke/"&gt;acme-not-a-joke&lt;/a&gt;
-libraries.&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --acmeDomain example.com --acmeContact certmaster@example.com --acmeDirectory letsencrypt --acmeStateDir /var/lib/kitchen-sink/acme&lt;/code&gt;&lt;/p&gt;
+disk and renew them before they expire, in the spirit of Caddy. This is built
+on the &lt;a href="https://lucasdicioccio.github.io/acme-not-a-joke/"&gt;acme-not-a-joke&lt;/a&gt;
+libraries. The ACME server first checks that the daemon answers for the
+domain, with one of two challenges:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;TLS-ALPN-01&lt;/strong&gt; (RFC 8737, the default): it connects to port 443 of the
+domain, and the HTTPS server answers the challenge itself. No port 80 is
+needed.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HTTP-01&lt;/strong&gt; (RFC 8555), with &lt;code&gt;--acmeChallenge http-01&lt;/code&gt;: it fetches
+&lt;code&gt;http://&amp;lt;domain&amp;gt;/.well-known/acme-challenge/&amp;lt;token&amp;gt;&lt;/code&gt; on port 80, and the
+HTTP server answers it.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h5 id="what-has-been-tried"&gt;what has been tried&lt;/h5&gt;
+&lt;p&gt;Both challenges have been seen to work with Let’s Encrypt, but Kitchen-Sink has
+only used HTTP-01 with its staging server (as of 26 December 2026):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;TLS-ALPN-01, published packages, staging&lt;/strong&gt;: with kitchen-sink 0.3.0.0,
+acme-not-a-joke 0.3.0.0, acme-not-a-joke-wai 0.1.0.1 and
+acme-not-a-joke-warp 0.1.0.0, a new site got a certificate from Let’s
+Encrypt’s staging server about 15 seconds after it started, and served it on
+port 443.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;TLS-ALPN-01, earlier patched build, production&lt;/strong&gt;: on 23 December 2026, a
+public site got a trusted certificate from Let’s Encrypt’s production server.
+That build already had the fix released since in acme-not-a-joke-wai 0.1.0.1.
+The site shares port 443 with others, behind an nginx that passes
+connections on by server name without decrypting them. On staging, a forced
+renewal was served about three seconds later, without a restart.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HTTP-01, main branch before the 0.4.0.0 release, staging&lt;/strong&gt;: Kitchen-Sink
+got a first certificate, then served the certificate of one forced renewal
+without a restart. It has not ordered a production certificate with HTTP-01.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;HTTP-01, the acme-not-a-joke libraries alone, production&lt;/strong&gt;: a small program
+using the published libraries, without Kitchen-Sink, got a trusted
+certificate from the production server in 17 seconds, after a first order and
+forced renewals on staging. It ran behind an nginx that passes on only the
+challenge path.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Not checked yet:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;with Kitchen-Sink: a production certificate with HTTP-01, or with the
+published packages;
+&lt;/li&gt;
+&lt;li&gt;a renewal that is due (the ones above were forced), and the renewal of a
+production certificate;
+&lt;/li&gt;
+&lt;li&gt;validation over IPv6;
+&lt;/li&gt;
+&lt;li&gt;with HTTP-01: what happens when port 80 is closed, and several names in one
+certificate (Kitchen-Sink orders one certificate per name).
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;When the ACME server refuses a challenge, the log only says that it could not
+validate it, without the server’s reason.&lt;/p&gt;
+&lt;h5 id="versions-needed"&gt;versions needed&lt;/h5&gt;
+&lt;p&gt;Use kitchen-sink 0.4.0.0 or later, for both challenges:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ cabal update &amp;amp;&amp;amp; cabal install kitchen-sink&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;It is the first release with HTTP-01 (&lt;code&gt;--acmeChallenge&lt;/code&gt;), and it only accepts
+library versions that can get a certificate:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;acme-not-a-joke 0.3 or later: with 0.2.0.0, an order on Let’s Encrypt’s
+staging server failed with &lt;code&gt;could not read authorization&lt;/code&gt;;
+&lt;/li&gt;
+&lt;li&gt;acme-not-a-joke-wai 0.1.0.1 or later: 0.1.0.0 cannot get a certificate with
+TLS-ALPN-01.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h5 id="using-it"&gt;using it&lt;/h5&gt;
+&lt;p&gt;With TLS-ALPN-01, port 443 of the domain must reach Kitchen-Sink:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --acmeDomain example.org --acmeContact certmaster@example.org --acmeDirectory letsencrypt-staging --acmeStateDir /var/lib/kitchen-sink/acme-staging&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;With HTTP-01, port 80 of the domain must reach it, and the site is served on
+port 443 as well:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --acmeChallenge http-01 --acmeDomain example.org --acmeContact certmaster@example.org --acmeDirectory letsencrypt-staging --acmeStateDir /var/lib/kitchen-sink/acme-staging&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;Once this works, switch to &lt;code&gt;--acmeDirectory letsencrypt&lt;/code&gt; with another
+&lt;code&gt;--acmeStateDir&lt;/code&gt;: a stored staging certificate would otherwise be kept until
+its renewal.&lt;/p&gt;
+&lt;p&gt;The options:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;--acmeDomain &amp;lt;name&amp;gt;&lt;/code&gt; turns ACME on, repeat it for several names (one
 certificate per name; the first one is presented to clients asking for no
 name or an unknown one). The HTTPS port then defaults to 443, the only one
-the ACME server connects to: use &lt;code&gt;--httpsPort&lt;/code&gt; only when something forwards
-port 443 to another port without terminating TLS. It cannot be combined with
+the ACME server connects to for TLS-ALPN-01: use &lt;code&gt;--httpsPort&lt;/code&gt; only when
+something forwards port 443 to another port without terminating TLS. It
+cannot be combined with
 &lt;code&gt;--tlsCertFile&lt;/code&gt;/&lt;code&gt;--tlsKeyFile&lt;/code&gt;.
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;--acmeDirectory&lt;/code&gt; is required: &lt;code&gt;letsencrypt&lt;/code&gt;, &lt;code&gt;letsencrypt-staging&lt;/code&gt; (its
@@ -144,22 +287,49 @@ Using an ACME server means agreeing to its terms of service.
 &lt;code&gt;./acme-state&lt;/code&gt;). Keep it across restarts: a stored certificate is served
 right away and only renewed when two thirds of its validity have elapsed.
 &lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--acmeChallenge&lt;/code&gt; picks the challenge type: &lt;code&gt;tls-alpn-01&lt;/code&gt; (the default) or
+&lt;code&gt;http-01&lt;/code&gt;. Use &lt;code&gt;http-01&lt;/code&gt; when port 443 is behind something that does not
+pass the &lt;code&gt;acme-tls/1&lt;/code&gt; protocol through (e.g. a TLS-terminating load
+balancer) but port 80 reaches Kitchen-Sink. With &lt;code&gt;http-01&lt;/code&gt;, the HTTP port
+defaults to 80, the only one the ACME server fetches challenges from: use
+&lt;code&gt;--httpPort&lt;/code&gt; only when something forwards port 80 to another port. The
+challenge requests are answered before forward-auth, the
+&lt;a href="/podman-image.html#on-every-push"&gt;refresh hook&lt;/a&gt; and every site’s routing;
+any other request on HTTP is served as usual.
+&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;Until the first certificate is obtained, TLS handshakes for that name fail.
 A failure to get a certificate does not stop the daemon: it is logged and
 retried later, with an increasing delay. The machine must be reachable from
-the Internet on port 443 under each domain name.&lt;/p&gt;
-&lt;p&gt;The &lt;code&gt;multisite&lt;/code&gt; command takes &lt;code&gt;--acmeContact&lt;/code&gt;, &lt;code&gt;--acmeDirectory&lt;/code&gt; and
-&lt;code&gt;--acmeStateDir&lt;/code&gt; too, and a TLS stanza of its JSON configuration asks for ACME
+the Internet under each domain name on port 443 (&lt;code&gt;tls-alpn-01&lt;/code&gt;) or port 80
+(&lt;code&gt;http-01&lt;/code&gt;).&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;multisite&lt;/code&gt; command takes &lt;code&gt;--acmeContact&lt;/code&gt;, &lt;code&gt;--acmeDirectory&lt;/code&gt;,
+&lt;code&gt;--acmeStateDir&lt;/code&gt; and &lt;code&gt;--acmeChallenge&lt;/code&gt; too (the challenge type applies to
+every ACME domain of the daemon), and a TLS stanza of its JSON configuration asks for ACME
 certificates with an &lt;code&gt;AcmeCertificate&lt;/code&gt; source, for its &lt;code&gt;sniDomains&lt;/code&gt; (or the
 site’s &lt;code&gt;domain&lt;/code&gt; when they are &lt;code&gt;null&lt;/code&gt;):&lt;/p&gt;
-&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;example.com&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;www.example.com&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;example.org&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;www.example.org&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;certificate&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;AcmeCertificate&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
 &lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;Sites with certificate files (&lt;code&gt;CertificateFileSource&lt;/code&gt;) and sites with ACME
 certificates can share one daemon; a name listed with both is served from its
 files. With ACME, &lt;code&gt;multisite&lt;/code&gt; serves HTTPS even without
 &lt;code&gt;--tlsCertFile&lt;/code&gt;/&lt;code&gt;--tlsKeyFile&lt;/code&gt;: a client asking for an unknown name then gets
 the certificate of the first ACME domain.&lt;/p&gt;
+&lt;h4 id="experimental-forward-authentication"&gt;[experimental] forward authentication&lt;/h4&gt;
+&lt;p&gt;Kitchen-Sink can ask an external authentication service (oauth2-proxy,
+Authelia, Pomerium, or a small service of your own) before serving anything,
+the way Traefik’s ForwardAuth or nginx’s &lt;code&gt;auth_request&lt;/code&gt; do: a &lt;code&gt;2xx&lt;/code&gt; answer
+serves the request, any other answer (a redirect to a login page, a &lt;code&gt;401&lt;/code&gt;) is
+returned to the client as is, and an auth service that cannot be reached gives
+a &lt;code&gt;503&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --httpPort 7655 --forwardAuthUrl http://127.0.0.1:4180/oauth2/auth --forwardAuthHeader X-Forwarded-User&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;With &lt;code&gt;multisite&lt;/code&gt;, each site of the JSON configuration can carry its own
+optional &lt;code&gt;forwardAuth&lt;/code&gt; field, so protected and public sites share one daemon.
+Path prefixes can be exempted from the check (&lt;code&gt;--forwardAuthExempt /api/oauth2/&lt;/code&gt;, or the &lt;code&gt;exemptPrefixes&lt;/code&gt; field), matched at segment boundaries,
+so that the auth service’s own sign-in and callback routes can be proxied on
+the protected host. This feature is experimental: see &lt;a href="/forward-auth.html"&gt;forward
+authentication&lt;/a&gt; for the details, a multisite example, a
+Google Workspace recipe with oauth2-proxy, and its known limits.&lt;/p&gt;
 &lt;h4 id="auto-reload"&gt;auto-reload&lt;/h4&gt;
 &lt;p&gt;The executable server has a special API route with a mechanism to wait for changes
 of source files on the file-system.  We also bundle a &lt;a href="/js/autoreload.js"&gt;small JavaScript&lt;/a&gt; that
@@ -447,54 +617,46 @@ article&lt;/a&gt; exists because we
 defined an entry for WikiPedia.
 Think of this feature like a revisit of the good-old webrings.&lt;/p&gt;
 &lt;script src="js/copy-snippets.js"&gt;&lt;/script&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/features.html" rel="alternate"/><summary type="text">This article lists the main features of Kitchen Sink. We do not really compare it to the vast amount of other static-site generators.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-ordering.html</id><title type="text">Ordering documentation pages</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;The list of pages and the previous and next links of a &lt;a href="/documentation-layout.html"&gt;documentation
-page&lt;/a&gt; follow the order of the pages that use the
-&lt;code&gt;documentation&lt;/code&gt; layout, and only those.&lt;/p&gt;
-&lt;h2 id="the-order-field"&gt;The order field&lt;/h2&gt;
-&lt;p&gt;The optional &lt;code&gt;order&lt;/code&gt; number of the &lt;code&gt;base:build-info.json&lt;/code&gt; section gives the
-position of a page: pages with a smaller number come first.&lt;/p&gt;
-&lt;h2 id="pages-without-an-order"&gt;Pages without an order&lt;/h2&gt;
-&lt;p&gt;Pages without an &lt;code&gt;order&lt;/code&gt; come after the numbered ones, sorted by title. A
-documentation where no page has an &lt;code&gt;order&lt;/code&gt; is thus sorted by title.&lt;/p&gt;
-&lt;h2 id="groups"&gt;Groups&lt;/h2&gt;
-&lt;p&gt;The optional &lt;code&gt;group&lt;/code&gt; of the &lt;code&gt;base:build-info.json&lt;/code&gt; section is the name of the
-group a page is listed under. The pages of a group are always listed together:
-a group stands where its first page does, and its other pages follow in order.
-Pages without a &lt;code&gt;group&lt;/code&gt; form a group of their own, listed without a name.&lt;/p&gt;
-&lt;h2 id="publication-status"&gt;Publication status&lt;/h2&gt;
-&lt;p&gt;The order only decides where a page stands among the others. A page follows the
-publication status rules of any other layout.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-ordering.html" rel="alternate"/><summary type="text">How the pages of the documentation layout are sorted.</summary></entry><entry><id>https://kitchensink-tech.github.io/other-formats.html</id><title type="text">Other types of files</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Besides generating content from &lt;code&gt;.cmark&lt;/code&gt; &lt;a href="/sections.html"&gt;section-based&lt;/a&gt; files,
-KitchenSink also copies some video and images, and knows how to call in some
-generators for very specific formats.&lt;/p&gt;
-&lt;h3 id="videos"&gt;videos&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.webm&lt;/code&gt; and &lt;code&gt;.mp4&lt;/code&gt; files under &lt;code&gt;/videos&lt;/code&gt;.&lt;/p&gt;
-&lt;h3 id="sounds"&gt;sounds&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.ogg&lt;/code&gt;, &lt;code&gt;flac&lt;/code&gt;, &lt;code&gt;.wav&lt;/code&gt;, &lt;code&gt;.midi&lt;/code&gt;, and &lt;code&gt;.mp3&lt;/code&gt; files under &lt;code&gt;/videos&lt;/code&gt;.&lt;/p&gt;
-&lt;h3 id="images"&gt;images&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.jpg&lt;/code&gt;, &lt;code&gt;.jpeg&lt;/code&gt;, &lt;code&gt;.png&lt;/code&gt;, &lt;code&gt;.gif&lt;/code&gt;, &lt;code&gt;.svg&lt;/code&gt;, &lt;code&gt;.webp&lt;/code&gt;, &lt;code&gt;.avif&lt;/code&gt;, and &lt;code&gt;.ico&lt;/code&gt; files under &lt;code&gt;/images&lt;/code&gt;.&lt;/p&gt;
-&lt;h3 id="documents"&gt;documents&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.pdf&lt;/code&gt; files under &lt;code&gt;/docs&lt;/code&gt;.&lt;/p&gt;
-&lt;h3 id="html"&gt;HTML&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.html&lt;/code&gt; files under &lt;code&gt;/&lt;/code&gt; that is, with no prefix.&lt;/p&gt;
-&lt;p&gt;The main use-case is to allow porting some other website to KitchenSink, starting from some imported &lt;code&gt;.html&lt;/code&gt;
-Other usages could be to support things like webmaster-verification tools on Google.&lt;/p&gt;
-&lt;p&gt;&lt;span class="emoji" data-emoji="warning"&gt;⚠️&lt;/span&gt; there is no conflict detection yet so avoid having a &lt;code&gt;.cmark&lt;/code&gt; matching a &lt;code&gt;.html&lt;/code&gt; file or you risk inconsistencies.&lt;/p&gt;
-&lt;p&gt;&lt;span class="emoji" data-emoji="warning"&gt;⚠️&lt;/span&gt; a raw &lt;code&gt;.html&lt;/code&gt; file is copied verbatim, so any &lt;code&gt;href&lt;/code&gt;/&lt;code&gt;src&lt;/code&gt; it contains is not rewritten for &lt;a href="/kitchen-sink-dot-json.html"&gt;&lt;code&gt;basePath&lt;/code&gt;&lt;/a&gt; the way generated pages and markdown links are — there is no static analysis over hand-written HTML to safely tell a root-relative link from, say, a snippet of markup you genuinely want left alone. The same is true of raw HTML embedded directly in a &lt;code&gt;main-content&lt;/code&gt;/&lt;code&gt;summary&lt;/code&gt; markdown section (an &lt;code&gt;&amp;lt;iframe src=&amp;quot;/foo.html&amp;quot;&amp;gt;&lt;/code&gt;, say). If you need such a link to follow the site’s &lt;code&gt;basePath&lt;/code&gt;, generate that HTML via a &lt;a href="/sections-templating.html"&gt;&lt;code&gt;.tramaj-doc&lt;/code&gt; section&lt;/a&gt; referencing &lt;code&gt;$ctx.pathPrefix&lt;/code&gt; instead of hand-typing it.&lt;/p&gt;
-&lt;h3 id="javascript"&gt;javascript&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.js&lt;/code&gt; files under &lt;code&gt;/js&lt;/code&gt;.&lt;/p&gt;
-&lt;h3 id="webfonts"&gt;webfonts&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.ttf&lt;/code&gt; and &lt;code&gt;.woff2&lt;/code&gt; files under &lt;code&gt;/webfonts&lt;/code&gt;.&lt;/p&gt;
-&lt;h3 id="so-called-raw-files"&gt;So-called raw files&lt;/h3&gt;
-&lt;p&gt;KitchenSink copies &lt;code&gt;.txt&lt;/code&gt;, &lt;code&gt;.json&lt;/code&gt;, &lt;code&gt;.csv&lt;/code&gt;, and &lt;code&gt;.dhall&lt;/code&gt; files under &lt;code&gt;/raw&lt;/code&gt; &lt;strong&gt;excepts for robots.txt, webfinger.json, and kitchen-sink.json&lt;/strong&gt;. I use this feature for attaching datasets or showing a long
-text result (e.g., a long output of a command that is too slow to generate).&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;exception&lt;/strong&gt;. The file &lt;code&gt;robots.txt&lt;/code&gt; stays at the root of the output dir to meet the &lt;a href="https://en.wikipedia.org/wiki/Robots_exclusion_standard"&gt;robots exclusion standard&lt;/a&gt;.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;exception&lt;/strong&gt;. The file &lt;code&gt;webfinger.json&lt;/code&gt; is served at &lt;code&gt;/.well-known/webfinger&lt;/code&gt; (no &lt;code&gt;.json&lt;/code&gt; extension, per &lt;a href="https://www.rfc-editor.org/rfc/rfc7033"&gt;RFC 7033&lt;/a&gt;) with content-type &lt;code&gt;application/jrd+json&lt;/code&gt;, instead of &lt;code&gt;/raw/webfinger.json&lt;/code&gt;.&lt;/p&gt;
-&lt;h3 id="graphviz-dot-files"&gt;GraphViz dot files&lt;/h3&gt;
-&lt;p&gt;KitchenSink calls &lt;code&gt;dot&lt;/code&gt; to generate under &lt;code&gt;/gen/images/&amp;lt;filename&amp;gt;.png&lt;/code&gt;. There
-is little support to control the command that KitchenSink handles. If you need
-more control, generate pictures aside or use a command-section.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/other-formats.html" rel="alternate"/><summary type="text">There is more to a blog than just CommonMark HTML. This article explains briefly how the KitchenSink engine handles other format.</summary></entry><entry><id>https://kitchensink-tech.github.io/getting-started.html</id><title type="text">Getting started</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h3 id="expectations"&gt;expectations&lt;/h3&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/features.html" rel="alternate"/><summary type="text">This article lists the main features of Kitchen Sink. We do not really compare it to the vast amount of other static-site generators.</summary></entry><entry><id>https://kitchensink-tech.github.io/corporate-layout.html</id><title type="text">Acme Cloud</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;div class="hero"&gt;&lt;h1&gt;Acme Cloud&lt;/h1&gt;&lt;p class="hero-subtitle"&gt;Track team spend in real time, without the spreadsheet gymnastics. Set up in an afternoon, keep everyone honest for years.&lt;/p&gt;&lt;div class="hero-actions"&gt;&lt;a class="button" href="#pricing"&gt;See pricing&lt;/a&gt;&lt;a class="button secondary" href="#contact"&gt;Talk to sales&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;Why teams switch to Acme Cloud&lt;/h2&gt;&lt;div class="feature-grid"&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Live budgets&lt;/h3&gt;&lt;p&gt;Every team sees its own bucket update as spend happens, not at month-end reconciliation.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Delegated keys&lt;/h3&gt;&lt;p&gt;Hand a scoped key to a sub-team or a robot; reclaim what it does not use.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Audit trail&lt;/h3&gt;&lt;p&gt;Every consumption and replenishment is timestamped and attributable, no export required.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;table class="pricing-table"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th class="pricing-feature-header"&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Starter&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$0&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Team&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$29/mo&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Scale&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;Talk to us&lt;/div&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Buckets&lt;/td&gt;&lt;td class="pricing-value"&gt;3&lt;/td&gt;&lt;td class="pricing-value"&gt;25&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Delegated keys&lt;/td&gt;&lt;td class="pricing-value"&gt;1&lt;/td&gt;&lt;td class="pricing-value"&gt;20&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Support&lt;/td&gt;&lt;td class="pricing-value"&gt;Community&lt;/td&gt;&lt;td class="pricing-value"&gt;Priority&lt;/td&gt;&lt;td class="pricing-value"&gt;Dedicated&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;What our early customers say&lt;/h2&gt;&lt;div class="testimonial-strip"&gt;&lt;div class="testimonial"&gt;We went from a shared spreadsheet nobody trusted to a dashboard every team lead checks before standup.&lt;span class="testimonial-author"&gt;Head of Platform, mid-size fintech&lt;/span&gt;&lt;/div&gt;&lt;div class="testimonial"&gt;Delegated keys are the feature that sold the rest of the team: our robots finally have their own budget instead of one shared secret.&lt;span class="testimonial-author"&gt;Staff engineer, dev tooling team&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;div class="cta-banner" id="contact"&gt;&lt;h2&gt;Ready to see it on your own numbers?&lt;/h2&gt;&lt;p&gt;No credit card. Import a CSV of last month&amp;#39;s spend and get a live dashboard in minutes.&lt;/p&gt;&lt;a class="button" href="mailto:hello@example.invalid"&gt;Get started&lt;/a&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;p&gt;&amp;#8203;&lt;/p&gt;
+&lt;p&gt;This page uses the &lt;code&gt;corporate&lt;/code&gt; article layout: set
+&lt;code&gt;{“layout”:“corporate”}&lt;/code&gt; in &lt;code&gt;base:build-info.json&lt;/code&gt; and
+import &lt;code&gt;/css/corporate.css&lt;/code&gt; next to the usual stylesheets. Unlike
+the &lt;code&gt;article&lt;/code&gt; layout, it renders no byline, no publication date,
+and no topic links or glossary — only the site-wide menu and footer plus
+whatever sections the page declares, each as its own full-width section.
+Every section above is a &lt;code&gt;main-content.tramaj-doc&lt;/code&gt; section that reads a
+&lt;code&gt;dataset.json&lt;/code&gt; cell and imports a component from
+&lt;a href="/corporate-components.html"&gt;&lt;code&gt;corporate.cmark-tramaj&lt;/code&gt;&lt;/a&gt;, rather than
+hand-written HTML per page. See &lt;a href="/layouts.html"&gt;layouts&lt;/a&gt; for the other
+article layouts and &lt;a href="/corporate-components.html"&gt;corporate components&lt;/a&gt; for
+the library’s documented fields.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/corporate-layout.html" rel="alternate"/><summary type="text">A `corporate` layout example: a fictional marketing page for an "Acme Cloud" product, composed from the `corporate.cmark-tramaj` component library (hero, feature grid, pricing table, call to action, testimonial strip) instead of hand-written HTML.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-navigation.html</id><title type="text">Navigation and search</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Every &lt;a href="/documentation-layout.html"&gt;documentation page&lt;/a&gt; comes with the list of
+all the pages of the documentation and with a search box. There is nothing to
+write for either of them: both are built from the pages that use the
+&lt;code&gt;documentation&lt;/code&gt; layout.&lt;/p&gt;
+&lt;h2 id="the-list-of-pages"&gt;The list of pages&lt;/h2&gt;
+&lt;p&gt;The sidebar lists the titles of the pages, by group, in the &lt;a href="/documentation-ordering.html"&gt;order of the
+documentation&lt;/a&gt;. The page being read is
+highlighted. On a narrow screen the list moves above the content, folded.&lt;/p&gt;
+&lt;h2 id="the-search-box"&gt;The search box&lt;/h2&gt;
+&lt;p&gt;The search box of the header looks for the typed words in the documentation
+pages only: their titles, their headings and their text. A result leads to the
+heading under which the words were found, not merely to the page.&lt;/p&gt;
+&lt;p&gt;Press &lt;code&gt;/&lt;/code&gt; to jump to the search box, use the arrow keys to pick a result and
+&lt;code&gt;Enter&lt;/code&gt; to open it.&lt;/p&gt;
+&lt;h2 id="the-search-index"&gt;The search index&lt;/h2&gt;
+&lt;p&gt;The search runs in the browser. It needs the &lt;code&gt;doc-search.js&lt;/code&gt; script, which a
+site started with &lt;code&gt;kitchen-sink init&lt;/code&gt; has (copy it from the &lt;code&gt;website-src&lt;/code&gt;
+directory of Kitchen-Sink otherwise), and it reads &lt;code&gt;/json/doc-search.json&lt;/code&gt;, a
+file produced for any site that has documentation pages. That file has one
+entry for the introduction of each page and one entry per heading, each with
+its &lt;code&gt;url&lt;/code&gt;, &lt;code&gt;title&lt;/code&gt;, &lt;code&gt;group&lt;/code&gt;, &lt;code&gt;heading&lt;/code&gt; and &lt;code&gt;text&lt;/code&gt;.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-navigation.html" rel="alternate"/><summary type="text">How readers find their way across the pages of a documentation.</summary></entry><entry><id>https://kitchensink-tech.github.io/getting-started.html</id><title type="text">Getting started</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h3 id="expectations"&gt;expectations&lt;/h3&gt;
 &lt;p&gt;At its core, KitchenSink is a static-site generator &lt;em&gt;library&lt;/em&gt; with merely a
 &lt;em&gt;default theme&lt;/em&gt;. That is, you can have multiple integration modes to run
 a KitchenSink-generated blog.&lt;/p&gt;
@@ -540,7 +702,7 @@ you know how to install and run programming tools on your machine.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;some &lt;code&gt;git&lt;/code&gt; installation
 &lt;/li&gt;
-&lt;li&gt;some Haskell installation with &lt;code&gt;cabal&lt;/code&gt; (tested with &lt;code&gt;ghc&lt;/code&gt; 9.2.4), we recommend &lt;a href="https://www.haskell.org/ghcup/"&gt;ghcup&lt;/a&gt; if you have no Haskell toolchain preference yet
+&lt;li&gt;some Haskell installation with &lt;code&gt;cabal&lt;/code&gt; (tested with &lt;code&gt;ghc&lt;/code&gt; 9.10.3), we recommend &lt;a href="https://www.haskell.org/ghcup/"&gt;ghcup&lt;/a&gt; if you have no Haskell toolchain preference yet
 &lt;/li&gt;
 &lt;li&gt;(optional) &lt;code&gt;graphviz&lt;/code&gt; for generating images from dot-sources
 &lt;/li&gt;
@@ -593,52 +755,43 @@ with an error), &lt;code&gt;produce&lt;/code&gt; reports it on stderr, still wri
 and exits non-zero at the end. Pass &lt;code&gt;--abortOnError&lt;/code&gt; to stop at the first
 failing target instead.&lt;/p&gt;
 &lt;script src="js/copy-snippets.js"&gt;&lt;/script&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/getting-started.html" rel="alternate"/><summary type="text">This article gets you started with KitchenSink. As of date, you need some amount of programming know-how.</summary></entry><entry><id>https://kitchensink-tech.github.io/corporate-layout.html</id><title type="text">Acme Cloud</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;div class="hero"&gt;&lt;h1&gt;Acme Cloud&lt;/h1&gt;&lt;p class="hero-subtitle"&gt;Track team spend in real time, without the spreadsheet gymnastics. Set up in an afternoon, keep everyone honest for years.&lt;/p&gt;&lt;div class="hero-actions"&gt;&lt;a class="button" href="#pricing"&gt;See pricing&lt;/a&gt;&lt;a class="button secondary" href="#contact"&gt;Talk to sales&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;Why teams switch to Acme Cloud&lt;/h2&gt;&lt;div class="feature-grid"&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Live budgets&lt;/h3&gt;&lt;p&gt;Every team sees its own bucket update as spend happens, not at month-end reconciliation.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Delegated keys&lt;/h3&gt;&lt;p&gt;Hand a scoped key to a sub-team or a robot; reclaim what it does not use.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Audit trail&lt;/h3&gt;&lt;p&gt;Every consumption and replenishment is timestamped and attributable, no export required.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;table class="pricing-table"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th class="pricing-feature-header"&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Starter&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$0&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Team&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$29/mo&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Scale&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;Talk to us&lt;/div&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Buckets&lt;/td&gt;&lt;td class="pricing-value"&gt;3&lt;/td&gt;&lt;td class="pricing-value"&gt;25&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Delegated keys&lt;/td&gt;&lt;td class="pricing-value"&gt;1&lt;/td&gt;&lt;td class="pricing-value"&gt;20&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Support&lt;/td&gt;&lt;td class="pricing-value"&gt;Community&lt;/td&gt;&lt;td class="pricing-value"&gt;Priority&lt;/td&gt;&lt;td class="pricing-value"&gt;Dedicated&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;What our early customers say&lt;/h2&gt;&lt;div class="testimonial-strip"&gt;&lt;div class="testimonial"&gt;We went from a shared spreadsheet nobody trusted to a dashboard every team lead checks before standup.&lt;span class="testimonial-author"&gt;Head of Platform, mid-size fintech&lt;/span&gt;&lt;/div&gt;&lt;div class="testimonial"&gt;Delegated keys are the feature that sold the rest of the team: our robots finally have their own budget instead of one shared secret.&lt;span class="testimonial-author"&gt;Staff engineer, dev tooling team&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;div class="cta-banner" id="contact"&gt;&lt;h2&gt;Ready to see it on your own numbers?&lt;/h2&gt;&lt;p&gt;No credit card. Import a CSV of last month&amp;#39;s spend and get a live dashboard in minutes.&lt;/p&gt;&lt;a class="button" href="mailto:hello@example.invalid"&gt;Get started&lt;/a&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;p&gt;&amp;#8203;&lt;/p&gt;
-&lt;p&gt;This page uses the &lt;code&gt;corporate&lt;/code&gt; article layout: set
-&lt;code&gt;{“layout”:“corporate”}&lt;/code&gt; in &lt;code&gt;base:build-info.json&lt;/code&gt; and
-import &lt;code&gt;/css/corporate.css&lt;/code&gt; next to the usual stylesheets. Unlike
-the &lt;code&gt;article&lt;/code&gt; layout, it renders no byline, no publication date,
-and no topic links or glossary — only the site-wide menu and footer plus
-whatever sections the page declares, each as its own full-width section.
-Every section above is a &lt;code&gt;main-content.tramaj-doc&lt;/code&gt; section that reads a
-&lt;code&gt;dataset.json&lt;/code&gt; cell and imports a component from
-&lt;a href="/corporate-components.html"&gt;&lt;code&gt;corporate.cmark-tramaj&lt;/code&gt;&lt;/a&gt;, rather than
-hand-written HTML per page. See &lt;a href="/layouts.html"&gt;layouts&lt;/a&gt; for the other
-article layouts and &lt;a href="/corporate-components.html"&gt;corporate components&lt;/a&gt; for
-the library’s documented fields.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/corporate-layout.html" rel="alternate"/><summary type="text">A `corporate` layout example: a fictional marketing page for an "Acme Cloud" product, composed from the `corporate.cmark-tramaj` component library (hero, feature grid, pricing table, call to action, testimonial strip) instead of hand-written HTML.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-navigation.html</id><title type="text">Navigation and search</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Every &lt;a href="/documentation-layout.html"&gt;documentation page&lt;/a&gt; comes with the list of
-all the pages of the documentation and with a search box. There is nothing to
-write for either of them: both are built from the pages that use the
-&lt;code&gt;documentation&lt;/code&gt; layout.&lt;/p&gt;
-&lt;h2 id="the-list-of-pages"&gt;The list of pages&lt;/h2&gt;
-&lt;p&gt;The sidebar lists the titles of the pages, by group, in the &lt;a href="/documentation-ordering.html"&gt;order of the
-documentation&lt;/a&gt;. The page being read is
-highlighted. On a narrow screen the list moves above the content, folded.&lt;/p&gt;
-&lt;h2 id="the-search-box"&gt;The search box&lt;/h2&gt;
-&lt;p&gt;The search box of the header looks for the typed words in the documentation
-pages only: their titles, their headings and their text. A result leads to the
-heading under which the words were found, not merely to the page.&lt;/p&gt;
-&lt;p&gt;Press &lt;code&gt;/&lt;/code&gt; to jump to the search box, use the arrow keys to pick a result and
-&lt;code&gt;Enter&lt;/code&gt; to open it.&lt;/p&gt;
-&lt;h2 id="the-search-index"&gt;The search index&lt;/h2&gt;
-&lt;p&gt;The search runs in the browser. It needs the &lt;code&gt;doc-search.js&lt;/code&gt; script, which a
-site started with &lt;code&gt;kitchen-sink init&lt;/code&gt; has (copy it from the &lt;code&gt;website-src&lt;/code&gt;
-directory of Kitchen-Sink otherwise), and it reads &lt;code&gt;/json/doc-search.json&lt;/code&gt;, a
-file produced for any site that has documentation pages. That file has one
-entry for the introduction of each page and one entry per heading, each with
-its &lt;code&gt;url&lt;/code&gt;, &lt;code&gt;title&lt;/code&gt;, &lt;code&gt;group&lt;/code&gt;, &lt;code&gt;heading&lt;/code&gt; and &lt;code&gt;text&lt;/code&gt;.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-navigation.html" rel="alternate"/><summary type="text">How readers find their way across the pages of a documentation.</summary></entry><entry><id>https://kitchensink-tech.github.io/sections.html</id><title type="text">The section-based format</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;In my &lt;a href="https://dicioccio.fr/how-this-blog-works.html"&gt;first article about why I wrote my own
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/getting-started.html" rel="alternate"/><summary type="text">This article gets you started with KitchenSink. As of date, you need some amount of programming know-how.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-layout.html</id><title type="text">The documentation layout</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Set the layout of a page to &lt;code&gt;documentation&lt;/code&gt; to render it as a page of a
+documentation. This very page is written with it: one sidebar lists the pages
+of the documentation, the other one lists the headings of the page (on a narrow
+screen both move above the content), the header has a search box, and the links
+at the bottom lead to the previous and next pages of the documentation.&lt;/p&gt;
+&lt;h2 id="using-the-layout"&gt;Using the layout&lt;/h2&gt;
+&lt;p&gt;In the &lt;code&gt;base:build-info.json&lt;/code&gt; section of a page, use the &lt;code&gt;documentation&lt;/code&gt;
+layout and, optionally, a &lt;code&gt;group&lt;/code&gt; and an &lt;code&gt;order&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;=base:build-info.json
+{&amp;quot;layout&amp;quot;:&amp;quot;documentation&amp;quot;
+,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;
+,&amp;quot;group&amp;quot;:&amp;quot;The documentation layout&amp;quot;
+,&amp;quot;order&amp;quot;:30
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then import the stylesheet of the layout next to the other ones, in a
+&lt;code&gt;base:main-css.css&lt;/code&gt; section:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;@import &amp;quot;/css/documentation.css&amp;quot;;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You can also start such a page with
+&lt;code&gt;kitchen-sink newarticle --layout documentation&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id="the-table-of-contents"&gt;The table of contents&lt;/h2&gt;
+&lt;p&gt;The table of contents lists the second and third level headings (&lt;code&gt;#&lt;/code&gt; and &lt;code&gt;##&lt;/code&gt;
+in the markdown of the &lt;code&gt;main-content&lt;/code&gt; sections). A page without any heading has
+no table of contents.&lt;/p&gt;
+&lt;h2 id="moving-between-pages"&gt;Moving between pages&lt;/h2&gt;
+&lt;p&gt;All the pages that use the &lt;code&gt;documentation&lt;/code&gt; layout are part of one
+documentation, sorted as explained in &lt;a href="/documentation-ordering.html"&gt;ordering documentation
+pages&lt;/a&gt;. Each page lists them all, see &lt;a href="/documentation-navigation.html"&gt;navigation
+and search&lt;/a&gt;.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-layout.html" rel="alternate"/><summary type="text">A layout for technical documentation: the list of the pages, a search box, a table of contents of the page, and links to the previous and next pages.</summary></entry><entry><id>https://kitchensink-tech.github.io/sections.html</id><title type="text">The section-based format</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;In my &lt;a rel="noreferrer" href="https://dicioccio.fr/how-this-blog-works.html"&gt;first article about why I wrote my own
 blog-engine&lt;/a&gt;, I
 introduce an important separation between content and structure of articles. In
 short, the &lt;em&gt;meaty content&lt;/em&gt; is what readers are interested in, whereas structure
 is what readers navigate. You need both meaty content and some structure to
 make an article. However, you do not want to alternate switching between the
-two to &lt;a href="https://en.wikipedia.org/wiki/Flow_(psychology)"&gt;protect your state of
+two to &lt;a rel="noreferrer" href="https://en.wikipedia.org/wiki/Flow_(psychology)"&gt;protect your state of
 flow&lt;/a&gt; while writing.&lt;/p&gt;
 &lt;p&gt;I grew the section-based format out of frustration using blogs that require
 templates with partials and special directory listings: I always felt like the
@@ -675,7 +828,7 @@ titles may be a stretch.&lt;/p&gt;
 Instead, this article list sections supported by KitchenSink. Modifying the
 KitchenSink engine to support new sections is out of scope of this article.
 You’ll find plenty of section-based format examples by browsing the
-&lt;a href="https://github.com/kitchensink-tech/kitchensink/tree/main/website-src"&gt;source-files for this very
+&lt;a rel="noreferrer" href="https://github.com/kitchensink-tech/kitchensink/tree/main/website-src"&gt;source-files for this very
 website&lt;/a&gt;,
 KitchenSink names section-based format with the &lt;code&gt;.cmark&lt;/code&gt; extension for
 convenience (because the meaty-content is written in CommonMark).&lt;/p&gt;
@@ -701,8 +854,12 @@ of a reading column, no byline/date/topics), composed from the
 &lt;a href="/corporate-components.html"&gt;corporate components&lt;/a&gt; tramaj library, and
 &lt;code&gt;not-found&lt;/code&gt; for the page a web server shows for a missing URL (always written
 to &lt;code&gt;/404.html&lt;/code&gt; whatever the source file is named, &lt;code&gt;noindex&lt;/code&gt; by default, and
-left out of the sitemap, the feeds and the article listings). Overall, except for index,
-topics, documentation and corporate, the layout of content does not
+left out of the sitemap, the feeds and the article listings), and
+&lt;code&gt;chromeless-article&lt;/code&gt; for &lt;a href="/chromeless-article-layout.html"&gt;articles on a site that brings its own
+chrome&lt;/a&gt; (the bare body of &lt;code&gt;listing&lt;/code&gt;, without
+navigation, search box or footer, but with an article’s metadata: OpenGraph
+type &lt;code&gt;article&lt;/code&gt; and a JSON-LD &lt;code&gt;BlogPosting&lt;/code&gt;). Overall, except for index,
+topics, documentation, corporate and chromeless-article, the layout of content does not
 change significantly besides the HTML-nesting (which then allows you to modify
 CSS or hijack DOM elements for single-page apps).&lt;/p&gt;
 &lt;p&gt;An optional &lt;code&gt;order&lt;/code&gt; number sorts the pages of the &lt;code&gt;documentation&lt;/code&gt; layout (see
@@ -711,10 +868,20 @@ CSS or hijack DOM elements for single-page apps).&lt;/p&gt;
 and Archived articles are treated slightly differently from Public articles in
 listing or in the home page: they are ranked lower and they do not carry a
 summary. A warning is also inserted on Upcoming and Archived articles.&lt;/p&gt;
+&lt;p&gt;An optional &lt;code&gt;externalLinks&lt;/code&gt; object controls how the links of the page’s cmark
+sections (main content, summary, callout and faq bodies) that point to another
+host are rendered. With &lt;code&gt;{&amp;quot;noreferrer&amp;quot;: true}&lt;/code&gt;, every link whose target starts
+with &lt;code&gt;http://&lt;/code&gt;, &lt;code&gt;https://&lt;/code&gt; or &lt;code&gt;//&lt;/code&gt; gets a &lt;code&gt;rel=&amp;quot;noreferrer&amp;quot;&lt;/code&gt; attribute, so the
+browser sends no &lt;code&gt;Referer&lt;/code&gt; header when a reader follows it (this page uses it:
+the favicon link below carries the attribute). Relative links such as
+&lt;code&gt;/documentation-layout.html&lt;/code&gt; and in-page anchors are left alone, and so are
+anchors written as raw HTML. Without the field (or with &lt;code&gt;false&lt;/code&gt;), links are
+rendered as written.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;example&lt;/strong&gt;&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;=base:build-info.json
 {&amp;quot;layout&amp;quot;:&amp;quot;article&amp;quot;
 ,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;
+,&amp;quot;externalLinks&amp;quot;:{&amp;quot;noreferrer&amp;quot;:true}
 }
 &lt;/code&gt;&lt;/pre&gt;
 &lt;/div&gt;
@@ -723,7 +890,7 @@ summary. A warning is also inserted on Upcoming and Archived articles.&lt;/p&gt;
 &lt;p&gt;Contains bibliographical information such as the title and author of the
 article. Optionally, you can add some link to a representative image.&lt;/p&gt;
 &lt;p&gt;Titles and authors are used throughout where it makes sense.&lt;/p&gt;
-&lt;p&gt;You can also overload the &lt;a href="https://www.w3.org/2005/10/howto-favicon"&gt;favicon&lt;/a&gt;
+&lt;p&gt;You can also overload the &lt;a rel="noreferrer" href="https://www.w3.org/2005/10/howto-favicon"&gt;favicon&lt;/a&gt;
 using the &lt;code&gt;faviconUrl&lt;/code&gt; JSON key.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;example&lt;/strong&gt;&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;=base:preamble.json
@@ -854,7 +1021,7 @@ some content that will not show up in the article
 &lt;div class="section-details"&gt;
 &lt;p&gt;Some CSS block that is inlined in the HTML header. Includes are supported via
 the &lt;code&gt;@import&lt;/code&gt; CSS directive (note KitchenSink doesn’t interpret the CSS, it
-merely defers the &lt;a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@import"&gt;import-feature in CSS&lt;/a&gt; that web browsers implement).&lt;/p&gt;
+merely defers the &lt;a rel="noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/CSS/@import"&gt;import-feature in CSS&lt;/a&gt; that web browsers implement).&lt;/p&gt;
 &lt;p&gt;Most often you’ll &lt;code&gt;@import&lt;/code&gt; some repeated CSS for your specific layout and then
 tune some rules that match the generated HTML structure and CSS classes you may
 have added in your articles.&lt;/p&gt;
@@ -935,7 +1102,7 @@ At this point I assume that KitchenSink users are tech-savvy geeks.&lt;/p&gt;
 &lt;/div&gt;
 &lt;/section&gt;&lt;section class="main-section"&gt;&lt;h3 id="dhall-removed"&gt;dhall [removed]&lt;/h3&gt;
 &lt;div class="section-details"&gt;
-&lt;p&gt;Kitchen-Sink used to pre-process sections with &lt;a href="https://dhall-lang.org/"&gt;Dhall&lt;/a&gt;
+&lt;p&gt;Kitchen-Sink used to pre-process sections with &lt;a rel="noreferrer" href="https://dhall-lang.org/"&gt;Dhall&lt;/a&gt;
 expressions. That format was removed: a &lt;code&gt;.dhall&lt;/code&gt; section is now rejected at
 load time with an error naming the file. Use a &lt;code&gt;tramaj-json&lt;/code&gt; section (a value
 answering &lt;code&gt;{format, contents}&lt;/code&gt;) or a &lt;code&gt;tramaj-doc&lt;/code&gt; section (a document tree
@@ -999,7 +1166,7 @@ b;51
 &lt;/section&gt;&lt;section class="main-section"&gt;&lt;h3 id="mustache-templates-experimental"&gt;Mustache templates [experimental]&lt;/h3&gt;
 &lt;div class="section-details"&gt;
 &lt;p&gt;A well-known templating language for substituting a few variables in text
-objects is the &lt;a href="http://mustache.github.io/mustache.5.html"&gt;Mustache&lt;/a&gt; template language.&lt;/p&gt;
+objects is the &lt;a rel="noreferrer" href="http://mustache.github.io/mustache.5.html"&gt;Mustache&lt;/a&gt; template language.&lt;/p&gt;
 &lt;p&gt;As of today the implementation is as follows:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Evaluation occurs at Site-Loading time (i.e., once for a running blog in server mode).
