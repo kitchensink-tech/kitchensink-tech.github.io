@@ -1,0 +1,45 @@
+<!DOCTYPE HTML><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="index, follow"><title>The Kitchen Sink Blog Generator - The chromeless-article layout</title><link rel="icon" type="image/x-icon" href="/images/favicon.png"><link rel="canonical" href="https://kitchensink-tech.github.io/chromeless-article-layout.html"><link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://kitchensink-tech.github.io/atom.xml"><meta name="author" content="Lucas DiCioccio"><meta name="keywords" content="authoring articles, how-to, chromeless-article, layouts, metadata"><meta name="description" content="The `chromeless-article` layout renders an article with none of Kitchen-Sink&#39;s own page chrome, while keeping the metadata of an article (OpenGraph type `article`, JSON-LD `BlogPosting`)."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="The Kitchen Sink Blog Generator - The chromeless-article layout"><meta name="twitter:site" content="@lucasdicioccio"><meta property="twitter:description" content="The `chromeless-article` layout renders an article with none of Kitchen-Sink&#39;s own page chrome, while keeping the metadata of an article (OpenGraph type `article`, JSON-LD `BlogPosting`)."><meta name="type" property="og:type" content="article"><meta name="title" property="og:title" content="The Kitchen Sink Blog Generator - The chromeless-article layout"><meta property="og:site_name" content="The Kitchen Sink Blog Generator"><meta name="url" property="og:url" content="https://kitchensink-tech.github.io/chromeless-article-layout.html"><meta property="og:description" content="The `chromeless-article` layout renders an article with none of Kitchen-Sink&#39;s own page chrome, while keeping the metadata of an article (OpenGraph type `article`, JSON-LD `BlogPosting`)."><meta name="article:published_time" content="2026-12-05T00:00:00Z"><meta name="article:modified_time" content="2026-12-05T00:00:00Z"><meta name="ks:article_json" content="/json/chromeless-article-layout.cmark.json"><meta name="ks:article_text" content="/text/chromeless-article-layout.cmark.text"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Lucas DiCioccio"},"dateModified":"2026-12-05T00:00:00Z","datePublished":"2026-12-05T00:00:00Z","description":"The `chromeless-article` layout renders an article with none of Kitchen-Sink's own page chrome, while keeping the metadata of an article (OpenGraph type `article`, JSON-LD `BlogPosting`).","headline":"The chromeless-article layout","mainEntityOfPage":{"@id":"https://kitchensink-tech.github.io/chromeless-article-layout.html","@type":"WebPage"},"publisher":{"@type":"Organization","name":"The Kitchen Sink Blog Generator"}}</script><meta name="article:tag" content="authoring articles"><meta name="article:tag" content="how-to"><meta name="article:tag" content="chromeless-article"><meta name="article:tag" content="layouts"><meta name="article:tag" content="metadata"><style>@import "/css/dev.css";@import "/css/colors.css";@import "/css/article.css";</style></head><body><div id="listing" class="chromeless-article"><div class="main-article"><section class="main-section"><h2 id="the-chromeless-article-layout">The chromeless-article layout</h2>
+<p>This page is itself written with the <code>chromeless-article</code> layout, which is
+why it has no navigation bar, no search box and no footer.</p>
+<pre><code>=base:build-info.json
+{&quot;layout&quot;:&quot;chromeless-article&quot;
+,&quot;publicationStatus&quot;:&quot;Public&quot;
+}
+</code></pre>
+<h3 id="what-it-is-for">What it is for</h3>
+<p>Some sites bring their own header, menu and footer (in the page’s
+<code>main-content</code>, in their own CSS, or added after Kitchen-Sink by another
+tool). For pages of the site itself they can use the <code>listing</code> layout, whose
+body is only the main content. But <code>listing</code> describes a page of the site:
+its OpenGraph type is <code>website</code> and its JSON-LD a <code>WebPage</code>, without author
+or publication date, which is wrong for a blog post.</p>
+<p><code>chromeless-article</code> is the same bare body for a piece of writing.</p>
+<h3 id="what-it-renders">What it renders</h3>
+<ul>
+<li>The body is the page’s <code>main-content</code> only, inside
+<code>&lt;div id=&quot;listing&quot; class=&quot;chromeless-article&quot;&gt;</code>: the same element as
+<code>listing</code> (so existing CSS keeps working), with a class to tell them apart.
+</li>
+<li>No site navigation, menu, search box or footer. Hence no
+<code>search-box.js</code> script either, and none of the JSON indexes that script
+fetches are requested by the page.
+</li>
+<li>No article header (byline, date, topics), glossary or article footer:
+write them in the main content if you want them.
+</li>
+</ul>
+<h3 id="its-metadata">Its metadata</h3>
+<p>The <code>&lt;head&gt;</code> is an article’s, as with the <code>article</code> layout:</p>
+<ul>
+<li><code>og:type</code> is <code>article</code>, with <code>article:published_time</code> (and
+<code>article:modified_time</code>) from the preamble’s <code>date</code> (and <code>updated</code>);
+</li>
+<li>the JSON-LD is a <code>BlogPosting</code> with the preamble’s <code>title</code> as <code>headline</code>,
+its <code>author</code> and, when the preamble has a <code>date</code>, <code>datePublished</code>.
+</li>
+</ul>
+<p>Like an <code>article</code>, the page is listed in the sitemap, the feeds and the
+article listings. The layout accepts the <code>Public</code> and <code>Upcoming</code> publication
+statuses (an <code>Upcoming</code> one is <code>noindex</code> as usual).</p>
+<p><a href="/sponsors.html">Sponsors</a></p>
+</section></div></div></body></html>

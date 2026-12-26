@@ -32,11 +32,13 @@ Thus, the following documentation is descriptive of how the default KitchenSink 
 
 ## build-info [mandatory]
 
-    An important section to let Kitchen-Sink know which **layout** to apply.  Known layouts are `article`, `index` (for `index.cmark`), `glossary` (for `glossary.cmark`), `topics` (for `topics.cmark`), `application` for JavaScript single-page apps, `gallery` for content galleries, `listing` for various listings, `documentation` for [technical documentation](/documentation-layout.html ) (a sidebar table of contents and previous/next links between pages), and `corporate` for [landing pages](/corporate-layout.html ) (wide sections instead of a reading column, no byline/date/topics), composed from the [corporate components](/corporate-components.html ) tramaj library, and `not-found` for the page a web server shows for a missing URL (always written to `/404.html` whatever the source file is named, `noindex` by default, and left out of the sitemap, the feeds and the article listings). Overall, except for index, topics, documentation and corporate, the layout of content does not change significantly besides the HTML-nesting (which then allows you to modify CSS or hijack DOM elements for single-page apps).
+    An important section to let Kitchen-Sink know which **layout** to apply.  Known layouts are `article`, `index` (for `index.cmark`), `glossary` (for `glossary.cmark`), `topics` (for `topics.cmark`), `application` for JavaScript single-page apps, `gallery` for content galleries, `listing` for various listings, `documentation` for [technical documentation](/documentation-layout.html ) (a sidebar table of contents and previous/next links between pages), and `corporate` for [landing pages](/corporate-layout.html ) (wide sections instead of a reading column, no byline/date/topics), composed from the [corporate components](/corporate-components.html ) tramaj library, and `not-found` for the page a web server shows for a missing URL (always written to `/404.html` whatever the source file is named, `noindex` by default, and left out of the sitemap, the feeds and the article listings), and `chromeless-article` for [articles on a site that brings its own chrome](/chromeless-article-layout.html ) (the bare body of `listing`, without navigation, search box or footer, but with an article's metadata: OpenGraph type `article` and a JSON-LD `BlogPosting`). Overall, except for index, topics, documentation, corporate and chromeless-article, the layout of content does not change significantly besides the HTML-nesting (which then allows you to modify CSS or hijack DOM elements for single-page apps).
 
     An optional `order` number sorts the pages of the `documentation` layout (see [ordering documentation pages](/documentation-ordering.html )).
 
     The publicationStatus is either: `Public`, `Upcoming`, or `Archived`. Upcoming and Archived articles are treated slightly differently from Public articles in listing or in the home page: they are ranked lower and they do not carry a summary. A warning is also inserted on Upcoming and Archived articles.
+
+    An optional `externalLinks` object controls how the links of the page's cmark sections (main content, summary, callout and faq bodies) that point to another host are rendered. With `{"noreferrer": true}`, every link whose target starts with `http://`, `https://` or `//` gets a `rel="noreferrer"` attribute, so the browser sends no `Referer` header when a reader follows it (this page uses it: the favicon link below carries the attribute). Relative links such as `/documentation-layout.html` and in-page anchors are left alone, and so are anchors written as raw HTML. Without the field (or with `false`), links are rendered as written.
 
     **example**
 
@@ -44,6 +46,7 @@ Thus, the following documentation is descriptive of how the default KitchenSink 
 =base:build-info.json
 {"layout":"article"
 ,"publicationStatus":"Public"
+,"externalLinks":{"noreferrer":true}
 }
 ```
 

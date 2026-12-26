@@ -2,6 +2,8 @@
 <img class="mascot" src="/images/logo.png" alt="The Kitchen-Sink mascot: a smiling kitchen sink with many legs, waving.">
 ```
 
+Kitchen-Sink's development is [sponsored](/sponsors.html ) by [Koli SAS](https://www.getkoli.co/ ) and [Buckette](https://www.buckette.co/ ).
+
 Kitchen-Sink is a [_frivolous_](/philosophy.html )  static-site generator.
 
 This website is the main documentation and main example of Kitchen-Sink features — you're already looking at the live demo. Also worth a look: the [in-browser templating playground](https://lucasdicioccio.github.io/tramaj/playground.html ) (try the `tramaj` templating language without installing anything) and [how Kitchen-Sink compares to other static-site generators](/comparison.html ). You can install KitchenSink from source [using the GitHub directory](https://github.com/kitchensink-tech/kitchensink ).

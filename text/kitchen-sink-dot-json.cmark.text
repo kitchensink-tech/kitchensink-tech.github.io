@@ -16,6 +16,12 @@ As the time of writing this article, `kitchen-sink.json` supports the following 
 
 - `footer` (optional): an object rendered at the bottom of every layout, with two optional fields. `columns` is an array of `{heading, links}` objects (`heading` is optional, `links` is an array of `{label, url}`), and `legal` is a line of text shown below the columns (e.g., a copyright notice). The `<footer>` carries a `site-footer` class, with `footer-columns`, `footer-column` and `footer-legal` inside. Leave `footer` out (or give it neither `columns` nor `legal`) to render nothing.
 
+- `canonicalRoot` (optional, default `false`): when `true`, the site index (`<basePath>/index.html`) is canonically the site root: its `<link rel="canonical">`, `og:url`, JSON-LD `url` and sitemap entry say `<publishURL><basePath>/` instead of `.../index.html`.
+
+- `websiteNode` (optional, default `false`): when `true`, the index page's JSON-LD becomes an `@graph` that also holds a `WebSite` node (`name` is the `title`, `url` the site root), which search engines use for the site name.
+
+- `publisher` (optional): an object completing the JSON-LD `publisher` of every page, which otherwise only carries the `title` as its `name`. All fields are optional: `url` (defaults to the site root), `logo` (an image URL; a root-relative one is made absolute against `publishURL` and `basePath`), `legalName`, `email`, and `sameAs` (an array of URLs: the organization's profiles elsewhere). With a `publisher`, the index page's JSON-LD also holds an `Organization` node with these fields and its `sameAs` links (and the `WebSite` node, if any, points to it).
+
 - `twitterLogin` (optional): the Twitter handle for the website, which may differ from the Twitter handle of individual authors
 
 - `api` (required,experimental): asks kitchen-sink, **when run in DEV mode**, to proxy `/api`-prefixed requests to an `[host,port]` destination

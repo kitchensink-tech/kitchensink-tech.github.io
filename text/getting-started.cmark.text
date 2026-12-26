@@ -38,7 +38,7 @@ Requirements correspond to the "left leaves" tools in the dependency graph.
 
 - some `git` installation
 
-- some Haskell installation with `cabal` (tested with `ghc` 9.2.4), we recommend [ghcup](https://www.haskell.org/ghcup/ ) if you have no Haskell toolchain preference yet
+- some Haskell installation with `cabal` (tested with `ghc` 9.10.3), we recommend [ghcup](https://www.haskell.org/ghcup/ ) if you have no Haskell toolchain preference yet
 
 - (optional) `graphviz` for generating images from dot-sources
 

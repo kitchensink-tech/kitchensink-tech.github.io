@@ -1,34 +1,345 @@
-<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title type="text">The Kitchen Sink Blog Generator</title><id>https://kitchensink-tech.github.io/atom.xml</id><updated>1970-01-01T00:00:00Z</updated><entry><id>https://kitchensink-tech.github.io/documentation-layout.html</id><title type="text">The documentation layout</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Set the layout of a page to &lt;code&gt;documentation&lt;/code&gt; to render it as a page of a
-documentation. This very page is written with it: one sidebar lists the pages
-of the documentation, the other one lists the headings of the page (on a narrow
-screen both move above the content), the header has a search box, and the links
-at the bottom lead to the previous and next pages of the documentation.&lt;/p&gt;
-&lt;h2 id="using-the-layout"&gt;Using the layout&lt;/h2&gt;
-&lt;p&gt;In the &lt;code&gt;base:build-info.json&lt;/code&gt; section of a page, use the &lt;code&gt;documentation&lt;/code&gt;
-layout and, optionally, a &lt;code&gt;group&lt;/code&gt; and an &lt;code&gt;order&lt;/code&gt;:&lt;/p&gt;
+<?xml version="1.0" encoding="UTF-8"?><feed xmlns="http://www.w3.org/2005/Atom"><title type="text">The Kitchen Sink Blog Generator</title><id>https://kitchensink-tech.github.io/atom.xml</id><updated>2026-12-05T00:00:00Z</updated><entry><id>https://kitchensink-tech.github.io/chromeless-article-layout.html</id><title type="text">The chromeless-article layout</title><updated>2026-12-05T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h2 id="the-chromeless-article-layout"&gt;The chromeless-article layout&lt;/h2&gt;
+&lt;p&gt;This page is itself written with the &lt;code&gt;chromeless-article&lt;/code&gt; layout, which is
+why it has no navigation bar, no search box and no footer.&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;=base:build-info.json
-{&amp;quot;layout&amp;quot;:&amp;quot;documentation&amp;quot;
+{&amp;quot;layout&amp;quot;:&amp;quot;chromeless-article&amp;quot;
 ,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;
-,&amp;quot;group&amp;quot;:&amp;quot;The documentation layout&amp;quot;
-,&amp;quot;order&amp;quot;:30
 }
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;Then import the stylesheet of the layout next to the other ones, in a
-&lt;code&gt;base:main-css.css&lt;/code&gt; section:&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;@import &amp;quot;/css/documentation.css&amp;quot;;
+&lt;h3 id="what-it-is-for"&gt;What it is for&lt;/h3&gt;
+&lt;p&gt;Some sites bring their own header, menu and footer (in the page’s
+&lt;code&gt;main-content&lt;/code&gt;, in their own CSS, or added after Kitchen-Sink by another
+tool). For pages of the site itself they can use the &lt;code&gt;listing&lt;/code&gt; layout, whose
+body is only the main content. But &lt;code&gt;listing&lt;/code&gt; describes a page of the site:
+its OpenGraph type is &lt;code&gt;website&lt;/code&gt; and its JSON-LD a &lt;code&gt;WebPage&lt;/code&gt;, without author
+or publication date, which is wrong for a blog post.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;chromeless-article&lt;/code&gt; is the same bare body for a piece of writing.&lt;/p&gt;
+&lt;h3 id="what-it-renders"&gt;What it renders&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;The body is the page’s &lt;code&gt;main-content&lt;/code&gt; only, inside
+&lt;code&gt;&amp;lt;div id=&amp;quot;listing&amp;quot; class=&amp;quot;chromeless-article&amp;quot;&amp;gt;&lt;/code&gt;: the same element as
+&lt;code&gt;listing&lt;/code&gt; (so existing CSS keeps working), with a class to tell them apart.
+&lt;/li&gt;
+&lt;li&gt;No site navigation, menu, search box or footer. Hence no
+&lt;code&gt;search-box.js&lt;/code&gt; script either, and none of the JSON indexes that script
+fetches are requested by the page.
+&lt;/li&gt;
+&lt;li&gt;No article header (byline, date, topics), glossary or article footer:
+write them in the main content if you want them.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id="its-metadata"&gt;Its metadata&lt;/h3&gt;
+&lt;p&gt;The &lt;code&gt;&amp;lt;head&amp;gt;&lt;/code&gt; is an article’s, as with the &lt;code&gt;article&lt;/code&gt; layout:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;og:type&lt;/code&gt; is &lt;code&gt;article&lt;/code&gt;, with &lt;code&gt;article:published_time&lt;/code&gt; (and
+&lt;code&gt;article:modified_time&lt;/code&gt;) from the preamble’s &lt;code&gt;date&lt;/code&gt; (and &lt;code&gt;updated&lt;/code&gt;);
+&lt;/li&gt;
+&lt;li&gt;the JSON-LD is a &lt;code&gt;BlogPosting&lt;/code&gt; with the preamble’s &lt;code&gt;title&lt;/code&gt; as &lt;code&gt;headline&lt;/code&gt;,
+its &lt;code&gt;author&lt;/code&gt; and, when the preamble has a &lt;code&gt;date&lt;/code&gt;, &lt;code&gt;datePublished&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Like an &lt;code&gt;article&lt;/code&gt;, the page is listed in the sitemap, the feeds and the
+article listings. The layout accepts the &lt;code&gt;Public&lt;/code&gt; and &lt;code&gt;Upcoming&lt;/code&gt; publication
+statuses (an &lt;code&gt;Upcoming&lt;/code&gt; one is &lt;code&gt;noindex&lt;/code&gt; as usual).&lt;/p&gt;
+&lt;p&gt;&lt;a href="/sponsors.html"&gt;Sponsors&lt;/a&gt;&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/chromeless-article-layout.html" rel="alternate"/><summary type="text">The `chromeless-article` layout renders an article with none of Kitchen-Sink's own page chrome, while keeping the metadata of an article (OpenGraph type `article`, JSON-LD `BlogPosting`).</summary></entry><entry><id>https://kitchensink-tech.github.io/forward-auth.html</id><title type="text">Forward authentication (experimental)</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;div class="experimental"&gt;
+&lt;p&gt;&lt;strong&gt;Experimental.&lt;/strong&gt; Forward authentication is new. Its command-line flags, its
+JSON field and its behavior may still change, and its only per-path rule is a
+list of exempt prefixes (see &lt;a href="#known-limits"&gt;known limits&lt;/a&gt;). Try it, and report what is missing on
+&lt;a href="https://github.com/kitchensink-tech/kitchensink/issues"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Kitchen-Sink can ask an external authentication service before serving
+anything. Single sign-on, passwords and sessions all live in that service (for
+instance &lt;a href="https://oauth2-proxy.github.io/oauth2-proxy/"&gt;oauth2-proxy&lt;/a&gt;,
+Authelia, Pomerium, or a small service of your own); Kitchen-Sink only follows
+its verdict. Without a forward-auth setting, nothing changes.&lt;/p&gt;
+&lt;h2 id="how-a-request-is-checked"&gt;How a request is checked&lt;/h2&gt;
+&lt;p&gt;For every request, before the site sees it, Kitchen-Sink sends a &lt;code&gt;GET&lt;/code&gt; without
+a body to the auth service. That subrequest carries:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;the headers of the original request (cookies, &lt;code&gt;Authorization&lt;/code&gt;, …), minus
+the hop-by-hop ones and those that describe the original connection or body
+(&lt;code&gt;Host&lt;/code&gt;, &lt;code&gt;Content-Length&lt;/code&gt;, &lt;code&gt;Content-Type&lt;/code&gt;, &lt;code&gt;Expect&lt;/code&gt;);
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;X-Forwarded-Method&lt;/code&gt;, the method of the original request;
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;X-Forwarded-Proto&lt;/code&gt;, &lt;code&gt;https&lt;/code&gt; when the request came over TLS, &lt;code&gt;http&lt;/code&gt;
+otherwise;
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;X-Forwarded-Host&lt;/code&gt;, the &lt;code&gt;Host&lt;/code&gt; of the original request;
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;X-Forwarded-Uri&lt;/code&gt;, its path and query string.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Client-sent &lt;code&gt;X-Forwarded-*&lt;/code&gt; headers of the same names are replaced, not passed
+along. Redirects answered by the auth service are not followed. Then:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;A &lt;code&gt;2xx&lt;/code&gt; answer lets the request through. The headers listed as response
+headers (see below; for instance &lt;code&gt;X-Forwarded-User&lt;/code&gt;) are copied from that
+answer onto the request. A header of one of those names sent by the client is
+always dropped, so it cannot be forged.
+&lt;/li&gt;
+&lt;li&gt;Any other answer is returned to the client as is: status, headers (notably
+&lt;code&gt;Location&lt;/code&gt; and &lt;code&gt;Set-Cookie&lt;/code&gt;) and body. A &lt;code&gt;302&lt;/code&gt; to the login page of an
+identity provider, or a &lt;code&gt;401&lt;/code&gt; with a &lt;code&gt;WWW-Authenticate&lt;/code&gt; challenge, just
+work.
+&lt;/li&gt;
+&lt;li&gt;When the service cannot be reached or does not answer in time (10 seconds
+by default), the request fails with a &lt;code&gt;503&lt;/code&gt;: nothing is served without a
+verdict.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The auth URL is checked once, at startup: one that does not parse stops the
+daemon.&lt;/p&gt;
+&lt;h2 id="exempt-paths"&gt;Exempt paths&lt;/h2&gt;
+&lt;p&gt;Some paths can skip the check: the sign-in and callback routes of the auth
+service itself, typically, when they are proxied on the protected host (see
+&lt;a href="#google-workspace-via-oauth2-proxy"&gt;Google Workspace via oauth2-proxy&lt;/a&gt;). A
+request under an exempt prefix is served (or proxied) without any subrequest.
+The response headers listed for the check (&lt;code&gt;X-Forwarded-User&lt;/code&gt;, …) are still
+dropped from it, so they cannot be forged on an exempt path either.&lt;/p&gt;
+&lt;p&gt;Prefixes are matched against the decoded path, segment by segment:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;/api/oauth2/&lt;/code&gt; and &lt;code&gt;/api/oauth2&lt;/code&gt; mean the same thing: they exempt
+&lt;code&gt;/api/oauth2&lt;/code&gt;, &lt;code&gt;/api/oauth2/&lt;/code&gt; and everything below, never
+&lt;code&gt;/api/oauth2evil&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;A path with a &lt;code&gt;.&lt;/code&gt; or &lt;code&gt;..&lt;/code&gt; segment (&lt;code&gt;/api/oauth2/../secret.html&lt;/code&gt;, also when
+spelled &lt;code&gt;%2e%2e&lt;/code&gt;), or with an encoded slash or backslash in a segment
+(&lt;code&gt;/api%2Foauth2/...&lt;/code&gt;), is never exempt: it goes through the check,
+whatever the prefixes.
+&lt;/li&gt;
+&lt;li&gt;A prefix must start with &lt;code&gt;/&lt;/code&gt;. &lt;code&gt;/&lt;/code&gt; alone is refused at startup (it would turn
+the check off), and so are prefixes with empty, &lt;code&gt;.&lt;/code&gt; or &lt;code&gt;..&lt;/code&gt; segments.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="with-serve"&gt;With serve&lt;/h2&gt;
+&lt;p&gt;Two flags of the &lt;code&gt;serve&lt;/code&gt; command turn the check on:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;--forwardAuthUrl &amp;lt;url&amp;gt;&lt;/code&gt;: the auth service, checked before every request.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--forwardAuthHeader &amp;lt;name&amp;gt;&lt;/code&gt;: a header copied from a &lt;code&gt;2xx&lt;/code&gt; answer onto the
+request; repeat the flag for several headers.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;--forwardAuthExempt &amp;lt;prefix&amp;gt;&lt;/code&gt;: a path prefix served without the check (see
+&lt;a href="#exempt-paths"&gt;exempt paths&lt;/a&gt;); repeat the flag for several prefixes. It
+needs &lt;code&gt;--forwardAuthUrl&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --httpPort 7655 --forwardAuthUrl http://127.0.0.1:4180/oauth2/auth --forwardAuthHeader X-Forwarded-User&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;The check wraps everything the daemon answers (except exempt paths), in
+&lt;code&gt;SERVE&lt;/code&gt; and &lt;code&gt;DEV&lt;/code&gt; modes alike, over HTTP and HTTPS: the pages, the &lt;code&gt;/api&lt;/code&gt; proxy, the &lt;code&gt;/dev&lt;/code&gt; routes,
+and the &lt;code&gt;/status&lt;/code&gt; and &lt;code&gt;/metrics&lt;/code&gt; routes. The timeout is not settable from the
+command line: it is 10 seconds.&lt;/p&gt;
+&lt;h2 id="with-multisite"&gt;With multisite&lt;/h2&gt;
+&lt;p&gt;Each site of a &lt;a href="/features.html#server-mode"&gt;multisite&lt;/a&gt; JSON configuration can
+carry an optional &lt;code&gt;forwardAuth&lt;/code&gt; field. When it is absent or &lt;code&gt;null&lt;/code&gt;, that site
+is not checked. Otherwise it is an object:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;url&lt;/code&gt; (required): the auth service of this site.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;responseHeaders&lt;/code&gt; (optional, default none): the names of the headers copied
+from a &lt;code&gt;2xx&lt;/code&gt; answer onto the request, like &lt;code&gt;--forwardAuthHeader&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;timeoutSeconds&lt;/code&gt; (optional, default &lt;code&gt;10&lt;/code&gt;): how long to wait for the auth
+service.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;exemptPrefixes&lt;/code&gt; (optional, default none): path prefixes served without the
+check, like &lt;code&gt;--forwardAuthExempt&lt;/code&gt; (see &lt;a href="#exempt-paths"&gt;exempt paths&lt;/a&gt;).
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Every site has its own setting, so one daemon can serve public sites next to
+protected ones, each protected site with its own auth service. Below,
+&lt;code&gt;team.example.com&lt;/code&gt; is checked by an oauth2-proxy listening on port &lt;code&gt;4180&lt;/code&gt;,
+&lt;code&gt;clients.example.com&lt;/code&gt; by another service of your own on port &lt;code&gt;9000&lt;/code&gt;, and
+&lt;code&gt;www.example.com&lt;/code&gt;, without &lt;code&gt;forwardAuth&lt;/code&gt;, is public:&lt;/p&gt;
+&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;services&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;[&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;domain&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;team.example.com&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;extraDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tls&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;certificate&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;AcmeCertificate&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;site&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;KitchenSinkDirectorySource&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;              &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;contents&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;path&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;/srv/team&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="6"&gt;&lt;a href="#6" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                            &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;metadata&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;title&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;Team notes&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;publishURL&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;https://team.example.com&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="7"&gt;&lt;a href="#7" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                            &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;execRoot&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="8"&gt;&lt;a href="#8" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;api&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;NoProxying&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="9"&gt;&lt;a href="#9" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;forwardAuth&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span id="10"&gt;&lt;a href="#10" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;        &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;url&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;http://127.0.0.1:4180/&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="11"&gt;&lt;a href="#11" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;        &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;responseHeaders&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;X-Auth-Request-User&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;X-Auth-Request-Email&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="12"&gt;&lt;a href="#12" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;        &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="13"&gt;&lt;a href="#13" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="14"&gt;&lt;a href="#14" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;domain&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;clients.example.com&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;extraDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="15"&gt;&lt;a href="#15" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tls&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;certificate&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;AcmeCertificate&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="16"&gt;&lt;a href="#16" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;site&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;KitchenSinkDirectorySource&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="17"&gt;&lt;a href="#17" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;              &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;contents&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;path&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;/srv/clients&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="18"&gt;&lt;a href="#18" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                            &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;metadata&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;title&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;Client area&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;publishURL&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;https://clients.example.com&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="19"&gt;&lt;a href="#19" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                            &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;execRoot&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="20"&gt;&lt;a href="#20" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;api&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;NoProxying&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="21"&gt;&lt;a href="#21" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;forwardAuth&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span id="22"&gt;&lt;a href="#22" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;        &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;url&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;http://127.0.0.1:9000/check&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="23"&gt;&lt;a href="#23" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;        &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;responseHeaders&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;X-Forwarded-User&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="24"&gt;&lt;a href="#24" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;        &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;timeoutSeconds&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="dv"&gt;3&lt;/span&gt;&lt;/span&gt;
+&lt;span id="25"&gt;&lt;a href="#25" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;        &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="26"&gt;&lt;a href="#26" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="27"&gt;&lt;a href="#27" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;domain&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;www.example.com&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;extraDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;example.com&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="28"&gt;&lt;a href="#28" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tls&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;certificate&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;AcmeCertificate&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="29"&gt;&lt;a href="#29" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;site&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;KitchenSinkDirectorySource&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="30"&gt;&lt;a href="#30" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;              &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;contents&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;path&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;/srv/www&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="31"&gt;&lt;a href="#31" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                            &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;metadata&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;title&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;Example&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;publishURL&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;https://www.example.com&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="32"&gt;&lt;a href="#32" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                            &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;execRoot&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="33"&gt;&lt;a href="#33" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;api&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;NoProxying&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="34"&gt;&lt;a href="#34" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="35"&gt;&lt;a href="#35" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="36"&gt;&lt;a href="#36" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;fallback&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;FallbackWithOminousError&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="37"&gt;&lt;a href="#37" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;A site’s check covers its pages and its &lt;code&gt;/api&lt;/code&gt; proxy. A &lt;code&gt;FallbackSite&lt;/code&gt; can
+carry its own &lt;code&gt;forwardAuth&lt;/code&gt; too; the &lt;code&gt;FallbackWithOminousError&lt;/code&gt; fallback is
+never checked (it serves nothing).&lt;/p&gt;
+&lt;h2 id="pairing-with-oauth2-proxy"&gt;Pairing with oauth2-proxy&lt;/h2&gt;
+&lt;p&gt;Read this next to the &lt;a href="https://oauth2-proxy.github.io/oauth2-proxy/"&gt;oauth2-proxy
+documentation&lt;/a&gt;, which is the
+authority on its flags.&lt;/p&gt;
+&lt;p&gt;oauth2-proxy has two endpoints that fit:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;&amp;lt;proxy-prefix&amp;gt;/auth&lt;/code&gt; answers &lt;code&gt;202&lt;/code&gt; to a signed-in request and &lt;code&gt;401&lt;/code&gt;
+otherwise. Kitchen-Sink relays that &lt;code&gt;401&lt;/code&gt; as is, so a browser shows a bare
+error instead of a login page: this fits API clients better than people.
+&lt;/li&gt;
+&lt;li&gt;With &lt;code&gt;--upstream=static://202&lt;/code&gt; and &lt;code&gt;--reverse-proxy=true&lt;/code&gt;, its root answers
+&lt;code&gt;202&lt;/code&gt; to a signed-in request and starts the sign-in otherwise (with
+&lt;code&gt;--skip-provider-button&lt;/code&gt;, straight as a redirect to the identity provider).
+Kitchen-Sink relays that redirect, which is what a browser needs.
+&lt;code&gt;--reverse-proxy=true&lt;/code&gt; makes oauth2-proxy read the &lt;code&gt;X-Forwarded-*&lt;/code&gt; headers
+to know which page to come back to.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;oauth2-proxy’s own routes (sign-in, callback, sign-out) must reach it without
+going through the check, or nobody could ever sign in. Kitchen-Sink only
+proxies paths under &lt;code&gt;/api&lt;/code&gt;, so move those routes there with oauth2-proxy’s
+&lt;code&gt;--proxy-prefix=/api/oauth2&lt;/code&gt;, proxy &lt;code&gt;/api/oauth2&lt;/code&gt; to oauth2-proxy, and exempt
+&lt;code&gt;/api/oauth2/&lt;/code&gt; from the check. Everything then lives on the protected host:
+no separate auth host, no shared cookie domain.&lt;/p&gt;
+&lt;h3 id="google-workspace-via-oauth2-proxy"&gt;Google Workspace via oauth2-proxy&lt;/h3&gt;
+&lt;p&gt;A team site that only accounts of a Google Workspace domain (here
+&lt;code&gt;example.com&lt;/code&gt;) can read. In the Google Cloud console, create an OAuth client
+of type “Web application” with the authorized redirect URI
+&lt;code&gt;https://team.example.com/api/oauth2/callback&lt;/code&gt;, then run oauth2-proxy next to
+Kitchen-Sink:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;oauth2-proxy \
+  --http-address=127.0.0.1:4180 \
+  --provider=google --client-id=&amp;lt;id&amp;gt; --client-secret=&amp;lt;secret&amp;gt; \
+  --email-domain=example.com \
+  --cookie-secret=&amp;lt;32 random bytes, base64&amp;gt; --cookie-secure=true \
+  --proxy-prefix=/api/oauth2 \
+  --redirect-url=https://team.example.com/api/oauth2/callback \
+  --reverse-proxy=true --upstream=static://202 --skip-provider-button \
+  --set-xauthrequest=true
 &lt;/code&gt;&lt;/pre&gt;
-&lt;p&gt;You can also start such a page with
-&lt;code&gt;kitchen-sink newarticle --layout documentation&lt;/code&gt;.&lt;/p&gt;
-&lt;h2 id="the-table-of-contents"&gt;The table of contents&lt;/h2&gt;
-&lt;p&gt;The table of contents lists the second and third level headings (&lt;code&gt;#&lt;/code&gt; and &lt;code&gt;##&lt;/code&gt;
-in the markdown of the &lt;code&gt;main-content&lt;/code&gt; sections). A page without any heading has
-no table of contents.&lt;/p&gt;
-&lt;h2 id="moving-between-pages"&gt;Moving between pages&lt;/h2&gt;
-&lt;p&gt;All the pages that use the &lt;code&gt;documentation&lt;/code&gt; layout are part of one
-documentation, sorted as explained in &lt;a href="/documentation-ordering.html"&gt;ordering documentation
-pages&lt;/a&gt;. Each page lists them all, see &lt;a href="/documentation-navigation.html"&gt;navigation
-and search&lt;/a&gt;.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-layout.html" rel="alternate"/><summary type="text">A layout for technical documentation: the list of the pages, a search box, a table of contents of the page, and links to the previous and next pages.</summary></entry><entry><id>https://kitchensink-tech.github.io/kitchen-sink-dot-json.html</id><title type="text">The kitchen-sink-dot-json file</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;When generating HTML content, most of the work can be done without context of
+&lt;p&gt;&lt;code&gt;--email-domain&lt;/code&gt; is what restricts access to the Workspace domain: any Google
+account can sign in with Google, only those with an &lt;code&gt;@example.com&lt;/code&gt; address
+are let through. (oauth2-proxy can also restrict to Google groups, which needs
+a service account; see its Google provider documentation.)&lt;/p&gt;
+&lt;p&gt;The multisite stanza of the site proxies &lt;code&gt;/api/oauth2&lt;/code&gt; to oauth2-proxy
+unchanged, asks oauth2-proxy’s root for the verdict, and exempts
+&lt;code&gt;/api/oauth2/&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;domain&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;team.example.com&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;extraDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tls&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;sniDomains&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;certificate&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;AcmeCertificate&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;site&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;KitchenSinkDirectorySource&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;          &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;contents&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;path&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;/srv/team&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                        &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;metadata&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;title&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;Team notes&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;publishURL&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;https://team.example.com&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="6"&gt;&lt;a href="#6" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                        &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;execRoot&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="kw"&gt;null&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="7"&gt;&lt;a href="#7" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;api&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;SlashApiProxyList&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="8"&gt;&lt;a href="#8" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;         &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;contents&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;security&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;UsePlainText&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;prefix&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;/api/oauth2&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="9"&gt;&lt;a href="#9" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                         &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;rewrite&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;NoRewrite&amp;quot;&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="10"&gt;&lt;a href="#10" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;                         &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;hostname&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;127.0.0.1&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;portnum&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="dv"&gt;4180&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt; &lt;span class="ot"&gt;]&lt;/span&gt; &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="11"&gt;&lt;a href="#11" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;forwardAuth&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span id="12"&gt;&lt;a href="#12" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;url&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;http://127.0.0.1:4180/&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="13"&gt;&lt;a href="#13" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;responseHeaders&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;X-Auth-Request-User&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;,&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;X-Auth-Request-Email&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="14"&gt;&lt;a href="#14" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;exemptPrefixes&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="st"&gt;&amp;quot;/api/oauth2/&amp;quot;&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;/span&gt;
+&lt;span id="15"&gt;&lt;a href="#15" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;    &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="16"&gt;&lt;a href="#16" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;With &lt;code&gt;serve&lt;/code&gt;, the same &lt;code&gt;api&lt;/code&gt; object goes in the site’s &lt;code&gt;kitchen-sink.json&lt;/code&gt;,
+and the check is turned on with:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir team-src --servMode SERVE --httpsPort 443 --acmeDomain team.example.com --acmeContact admin@example.com --acmeDirectory letsencrypt --forwardAuthUrl http://127.0.0.1:4180/ --forwardAuthHeader X-Auth-Request-Email --forwardAuthExempt /api/oauth2/&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;--set-xauthrequest&lt;/code&gt; asks oauth2-proxy for &lt;code&gt;X-Auth-Request-User&lt;/code&gt; and
+&lt;code&gt;X-Auth-Request-Email&lt;/code&gt; headers, which &lt;code&gt;responseHeaders&lt;/code&gt; then copies onto the
+request (check which headers your version puts on its answer). The pages of a
+Kitchen-Sink site are static, so those headers matter for the backends behind
+the &lt;a href="/features.html#server-mode"&gt;&lt;code&gt;/api&lt;/code&gt; proxy&lt;/a&gt;, which receive the request with
+them.&lt;/p&gt;
+&lt;p&gt;The &lt;a href="/podman-image.html"&gt;podman image&lt;/a&gt; of the repository packages this
+recipe: it clones a site from a private GitHub repository and runs both
+processes, configured from environment variables and secret files.&lt;/p&gt;
+&lt;p&gt;Serve the site over HTTPS (oauth2-proxy’s cookie is &lt;code&gt;Secure&lt;/code&gt;, and Google only
+accepts &lt;code&gt;https&lt;/code&gt; redirect URIs other than &lt;code&gt;localhost&lt;/code&gt;). The daemon tests run
+this layout with a stub in place of oauth2-proxy; it has not been run against
+Google itself here.&lt;/p&gt;
+&lt;h2 id="known-limits"&gt;Known limits&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Exempt prefixes are the only per-path rule.&lt;/strong&gt; A site can keep public
+paths by exempting their prefixes, but there is no rule by method, header or
+pattern, and an exempt path is never checked (not even to pass the user’s
+identity along when there is one).
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Only &lt;code&gt;/api&lt;/code&gt; is proxied.&lt;/strong&gt; An auth service’s routes must live under &lt;code&gt;/api&lt;/code&gt;
+to share the protected host, hence &lt;code&gt;--proxy-prefix=/api/oauth2&lt;/code&gt; above.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Operational routes are checked too, with serve.&lt;/strong&gt; &lt;code&gt;/status&lt;/code&gt; and
+&lt;code&gt;/metrics&lt;/code&gt; are behind the check, so a monitoring probe or a Prometheus
+scraper must pass it. With &lt;code&gt;multisite&lt;/code&gt; it is the other way around: those
+two routes are answered by the daemon before a site is picked, on every
+host name, and no site’s &lt;code&gt;forwardAuth&lt;/code&gt; covers them (mind what &lt;code&gt;/metrics&lt;/code&gt;
+tells about your sites).
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The &lt;code&gt;/api&lt;/code&gt; proxy is behind the check&lt;/strong&gt;, like the pages.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;X-Forwarded-Host&lt;/code&gt; has no port with multisite.&lt;/strong&gt; &lt;code&gt;multisite&lt;/code&gt; drops the port
+from the &lt;code&gt;Host&lt;/code&gt; header before picking a site, so its auth service sees
+&lt;code&gt;team.example.com&lt;/code&gt; even for &lt;code&gt;team.example.com:8443&lt;/code&gt;. &lt;code&gt;serve&lt;/code&gt; passes the
+&lt;code&gt;Host&lt;/code&gt; header as the client sent it.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;X-Forwarded-Proto&lt;/code&gt; describes the connection Kitchen-Sink received.&lt;/strong&gt;
+Behind another proxy that terminates TLS, it says &lt;code&gt;http&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One subrequest per request&lt;/strong&gt;, with no caching of verdicts: keep the auth
+service close (on the same machine, ideally) and fast.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;No timeout flag for serve&lt;/strong&gt;: &lt;code&gt;serve&lt;/code&gt; always waits 10 seconds; only
+&lt;code&gt;multisite&lt;/code&gt; has &lt;code&gt;timeoutSeconds&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/forward-auth.html" rel="alternate"/><summary type="text">Put a site served by `serve` or `multisite` behind an external authentication service, the way Traefik's ForwardAuth or nginx's `auth_request` do.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-ordering.html</id><title type="text">Ordering documentation pages</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;The list of pages and the previous and next links of a &lt;a href="/documentation-layout.html"&gt;documentation
+page&lt;/a&gt; follow the order of the pages that use the
+&lt;code&gt;documentation&lt;/code&gt; layout, and only those.&lt;/p&gt;
+&lt;h2 id="the-order-field"&gt;The order field&lt;/h2&gt;
+&lt;p&gt;The optional &lt;code&gt;order&lt;/code&gt; number of the &lt;code&gt;base:build-info.json&lt;/code&gt; section gives the
+position of a page: pages with a smaller number come first.&lt;/p&gt;
+&lt;h2 id="pages-without-an-order"&gt;Pages without an order&lt;/h2&gt;
+&lt;p&gt;Pages without an &lt;code&gt;order&lt;/code&gt; come after the numbered ones, sorted by title. A
+documentation where no page has an &lt;code&gt;order&lt;/code&gt; is thus sorted by title.&lt;/p&gt;
+&lt;h2 id="groups"&gt;Groups&lt;/h2&gt;
+&lt;p&gt;The optional &lt;code&gt;group&lt;/code&gt; of the &lt;code&gt;base:build-info.json&lt;/code&gt; section is the name of the
+group a page is listed under. The pages of a group are always listed together:
+a group stands where its first page does, and its other pages follow in order.
+Pages without a &lt;code&gt;group&lt;/code&gt; form a group of their own, listed without a name.&lt;/p&gt;
+&lt;h2 id="publication-status"&gt;Publication status&lt;/h2&gt;
+&lt;p&gt;The order only decides where a page stands among the others. A page follows the
+publication status rules of any other layout.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-ordering.html" rel="alternate"/><summary type="text">How the pages of the documentation layout are sorted.</summary></entry><entry><id>https://kitchensink-tech.github.io/corporate-layout.html</id><title type="text">Acme Cloud</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;div class="hero"&gt;&lt;h1&gt;Acme Cloud&lt;/h1&gt;&lt;p class="hero-subtitle"&gt;Track team spend in real time, without the spreadsheet gymnastics. Set up in an afternoon, keep everyone honest for years.&lt;/p&gt;&lt;div class="hero-actions"&gt;&lt;a class="button" href="#pricing"&gt;See pricing&lt;/a&gt;&lt;a class="button secondary" href="#contact"&gt;Talk to sales&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;Why teams switch to Acme Cloud&lt;/h2&gt;&lt;div class="feature-grid"&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Live budgets&lt;/h3&gt;&lt;p&gt;Every team sees its own bucket update as spend happens, not at month-end reconciliation.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Delegated keys&lt;/h3&gt;&lt;p&gt;Hand a scoped key to a sub-team or a robot; reclaim what it does not use.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Audit trail&lt;/h3&gt;&lt;p&gt;Every consumption and replenishment is timestamped and attributable, no export required.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;table class="pricing-table"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th class="pricing-feature-header"&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Starter&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$0&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Team&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$29/mo&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Scale&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;Talk to us&lt;/div&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Buckets&lt;/td&gt;&lt;td class="pricing-value"&gt;3&lt;/td&gt;&lt;td class="pricing-value"&gt;25&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Delegated keys&lt;/td&gt;&lt;td class="pricing-value"&gt;1&lt;/td&gt;&lt;td class="pricing-value"&gt;20&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Support&lt;/td&gt;&lt;td class="pricing-value"&gt;Community&lt;/td&gt;&lt;td class="pricing-value"&gt;Priority&lt;/td&gt;&lt;td class="pricing-value"&gt;Dedicated&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;What our early customers say&lt;/h2&gt;&lt;div class="testimonial-strip"&gt;&lt;div class="testimonial"&gt;We went from a shared spreadsheet nobody trusted to a dashboard every team lead checks before standup.&lt;span class="testimonial-author"&gt;Head of Platform, mid-size fintech&lt;/span&gt;&lt;/div&gt;&lt;div class="testimonial"&gt;Delegated keys are the feature that sold the rest of the team: our robots finally have their own budget instead of one shared secret.&lt;span class="testimonial-author"&gt;Staff engineer, dev tooling team&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;div class="cta-banner" id="contact"&gt;&lt;h2&gt;Ready to see it on your own numbers?&lt;/h2&gt;&lt;p&gt;No credit card. Import a CSV of last month&amp;#39;s spend and get a live dashboard in minutes.&lt;/p&gt;&lt;a class="button" href="mailto:hello@example.invalid"&gt;Get started&lt;/a&gt;&lt;/div&gt;
+&lt;/section&gt;&lt;section class="main-section"&gt;&lt;p&gt;&amp;#8203;&lt;/p&gt;
+&lt;p&gt;This page uses the &lt;code&gt;corporate&lt;/code&gt; article layout: set
+&lt;code&gt;{“layout”:“corporate”}&lt;/code&gt; in &lt;code&gt;base:build-info.json&lt;/code&gt; and
+import &lt;code&gt;/css/corporate.css&lt;/code&gt; next to the usual stylesheets. Unlike
+the &lt;code&gt;article&lt;/code&gt; layout, it renders no byline, no publication date,
+and no topic links or glossary — only the site-wide menu and footer plus
+whatever sections the page declares, each as its own full-width section.
+Every section above is a &lt;code&gt;main-content.tramaj-doc&lt;/code&gt; section that reads a
+&lt;code&gt;dataset.json&lt;/code&gt; cell and imports a component from
+&lt;a href="/corporate-components.html"&gt;&lt;code&gt;corporate.cmark-tramaj&lt;/code&gt;&lt;/a&gt;, rather than
+hand-written HTML per page. See &lt;a href="/layouts.html"&gt;layouts&lt;/a&gt; for the other
+article layouts and &lt;a href="/corporate-components.html"&gt;corporate components&lt;/a&gt; for
+the library’s documented fields.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/corporate-layout.html" rel="alternate"/><summary type="text">A `corporate` layout example: a fictional marketing page for an "Acme Cloud" product, composed from the `corporate.cmark-tramaj` component library (hero, feature grid, pricing table, call to action, testimonial strip) instead of hand-written HTML.</summary></entry><entry><id>https://kitchensink-tech.github.io/kitchen-sink-dot-json.html</id><title type="text">The kitchen-sink-dot-json file</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;When generating HTML content, most of the work can be done without context of
 “where” an application will be hosted. Unfortunately, some information do leak
 a bit.  In particular, if you want to support some features like OpenGraph or
 RSS, you are supposed to know, at the time of generating the HTML and before
@@ -49,6 +360,12 @@ articles. Enters the &lt;code&gt;kitchen-sink.json&lt;/code&gt; configuration fi
 &lt;li&gt;&lt;code&gt;menu&lt;/code&gt; (optional): an array of entries shown in the header of every layout, after the home link. Each entry has a &lt;code&gt;label&lt;/code&gt; and a &lt;code&gt;url&lt;/code&gt; and, optionally, &lt;code&gt;children&lt;/code&gt;: an array of &lt;code&gt;{label, url}&lt;/code&gt; links rendered as a sub-menu (one level only). URLs follow the same rule as &lt;code&gt;homeLink.icon&lt;/code&gt;: a root-relative URL follows the &lt;code&gt;basePath&lt;/code&gt;, other URLs are left alone. The list carries a &lt;code&gt;site-menu&lt;/code&gt; class (&lt;code&gt;site-submenu&lt;/code&gt; for the sub-menus). Leave &lt;code&gt;menu&lt;/code&gt; out to render nothing.
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;footer&lt;/code&gt; (optional): an object rendered at the bottom of every layout, with two optional fields. &lt;code&gt;columns&lt;/code&gt; is an array of &lt;code&gt;{heading, links}&lt;/code&gt; objects (&lt;code&gt;heading&lt;/code&gt; is optional, &lt;code&gt;links&lt;/code&gt; is an array of &lt;code&gt;{label, url}&lt;/code&gt;), and &lt;code&gt;legal&lt;/code&gt; is a line of text shown below the columns (e.g., a copyright notice). The &lt;code&gt;&amp;lt;footer&amp;gt;&lt;/code&gt; carries a &lt;code&gt;site-footer&lt;/code&gt; class, with &lt;code&gt;footer-columns&lt;/code&gt;, &lt;code&gt;footer-column&lt;/code&gt; and &lt;code&gt;footer-legal&lt;/code&gt; inside. Leave &lt;code&gt;footer&lt;/code&gt; out (or give it neither &lt;code&gt;columns&lt;/code&gt; nor &lt;code&gt;legal&lt;/code&gt;) to render nothing.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;canonicalRoot&lt;/code&gt; (optional, default &lt;code&gt;false&lt;/code&gt;): when &lt;code&gt;true&lt;/code&gt;, the site index (&lt;code&gt;&amp;lt;basePath&amp;gt;/index.html&lt;/code&gt;) is canonically the site root: its &lt;code&gt;&amp;lt;link rel=&amp;quot;canonical&amp;quot;&amp;gt;&lt;/code&gt;, &lt;code&gt;og:url&lt;/code&gt;, JSON-LD &lt;code&gt;url&lt;/code&gt; and sitemap entry say &lt;code&gt;&amp;lt;publishURL&amp;gt;&amp;lt;basePath&amp;gt;/&lt;/code&gt; instead of &lt;code&gt;.../index.html&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;websiteNode&lt;/code&gt; (optional, default &lt;code&gt;false&lt;/code&gt;): when &lt;code&gt;true&lt;/code&gt;, the index page’s JSON-LD becomes an &lt;code&gt;@graph&lt;/code&gt; that also holds a &lt;code&gt;WebSite&lt;/code&gt; node (&lt;code&gt;name&lt;/code&gt; is the &lt;code&gt;title&lt;/code&gt;, &lt;code&gt;url&lt;/code&gt; the site root), which search engines use for the site name.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;publisher&lt;/code&gt; (optional): an object completing the JSON-LD &lt;code&gt;publisher&lt;/code&gt; of every page, which otherwise only carries the &lt;code&gt;title&lt;/code&gt; as its &lt;code&gt;name&lt;/code&gt;. All fields are optional: &lt;code&gt;url&lt;/code&gt; (defaults to the site root), &lt;code&gt;logo&lt;/code&gt; (an image URL; a root-relative one is made absolute against &lt;code&gt;publishURL&lt;/code&gt; and &lt;code&gt;basePath&lt;/code&gt;), &lt;code&gt;legalName&lt;/code&gt;, &lt;code&gt;email&lt;/code&gt;, and &lt;code&gt;sameAs&lt;/code&gt; (an array of URLs: the organization’s profiles elsewhere). With a &lt;code&gt;publisher&lt;/code&gt;, the index page’s JSON-LD also holds an &lt;code&gt;Organization&lt;/code&gt; node with these fields and its &lt;code&gt;sameAs&lt;/code&gt; links (and the &lt;code&gt;WebSite&lt;/code&gt; node, if any, points to it).
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;twitterLogin&lt;/code&gt; (optional): the Twitter handle for the website, which may differ from the Twitter handle of individual authors
 &lt;/li&gt;
@@ -98,24 +415,193 @@ terminal instead.&lt;/p&gt;
 &lt;p&gt;The normal mode for KitchenSink is to locate &lt;code&gt;kitchen-sink.json&lt;/code&gt; in your site source directory.
 Thus, if your &lt;code&gt;--srcDir&lt;/code&gt; parameter is &lt;code&gt;foobar&lt;/code&gt;, KitchenSink will look for &lt;code&gt;foobar/kitchen-sink.json&lt;/code&gt;.&lt;/p&gt;
 &lt;p&gt;You can override where to locate this special file with the &lt;code&gt;--ksFile&lt;/code&gt; command line argument.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/kitchen-sink-dot-json.html" rel="alternate"/><summary type="text">The `kitchen-sink.json` file is simpble but quite important as it configures things like the URL of your blog.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-ordering.html</id><title type="text">Ordering documentation pages</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;The list of pages and the previous and next links of a &lt;a href="/documentation-layout.html"&gt;documentation
-page&lt;/a&gt; follow the order of the pages that use the
-&lt;code&gt;documentation&lt;/code&gt; layout, and only those.&lt;/p&gt;
-&lt;h2 id="the-order-field"&gt;The order field&lt;/h2&gt;
-&lt;p&gt;The optional &lt;code&gt;order&lt;/code&gt; number of the &lt;code&gt;base:build-info.json&lt;/code&gt; section gives the
-position of a page: pages with a smaller number come first.&lt;/p&gt;
-&lt;h2 id="pages-without-an-order"&gt;Pages without an order&lt;/h2&gt;
-&lt;p&gt;Pages without an &lt;code&gt;order&lt;/code&gt; come after the numbered ones, sorted by title. A
-documentation where no page has an &lt;code&gt;order&lt;/code&gt; is thus sorted by title.&lt;/p&gt;
-&lt;h2 id="groups"&gt;Groups&lt;/h2&gt;
-&lt;p&gt;The optional &lt;code&gt;group&lt;/code&gt; of the &lt;code&gt;base:build-info.json&lt;/code&gt; section is the name of the
-group a page is listed under. The pages of a group are always listed together:
-a group stands where its first page does, and its other pages follow in order.
-Pages without a &lt;code&gt;group&lt;/code&gt; form a group of their own, listed without a name.&lt;/p&gt;
-&lt;h2 id="publication-status"&gt;Publication status&lt;/h2&gt;
-&lt;p&gt;The order only decides where a page stands among the others. A page follows the
-publication status rules of any other layout.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-ordering.html" rel="alternate"/><summary type="text">How the pages of the documentation layout are sorted.</summary></entry><entry><id>https://kitchensink-tech.github.io/getting-started.html</id><title type="text">Getting started</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h3 id="expectations"&gt;expectations&lt;/h3&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/kitchen-sink-dot-json.html" rel="alternate"/><summary type="text">The `kitchen-sink.json` file is simpble but quite important as it configures things like the URL of your blog.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-navigation.html</id><title type="text">Navigation and search</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Every &lt;a href="/documentation-layout.html"&gt;documentation page&lt;/a&gt; comes with the list of
+all the pages of the documentation and with a search box. There is nothing to
+write for either of them: both are built from the pages that use the
+&lt;code&gt;documentation&lt;/code&gt; layout.&lt;/p&gt;
+&lt;h2 id="the-list-of-pages"&gt;The list of pages&lt;/h2&gt;
+&lt;p&gt;The sidebar lists the titles of the pages, by group, in the &lt;a href="/documentation-ordering.html"&gt;order of the
+documentation&lt;/a&gt;. The page being read is
+highlighted. On a narrow screen the list moves above the content, folded.&lt;/p&gt;
+&lt;h2 id="the-search-box"&gt;The search box&lt;/h2&gt;
+&lt;p&gt;The search box of the header looks for the typed words in the documentation
+pages only: their titles, their headings and their text. A result leads to the
+heading under which the words were found, not merely to the page.&lt;/p&gt;
+&lt;p&gt;Press &lt;code&gt;/&lt;/code&gt; to jump to the search box, use the arrow keys to pick a result and
+&lt;code&gt;Enter&lt;/code&gt; to open it.&lt;/p&gt;
+&lt;h2 id="the-search-index"&gt;The search index&lt;/h2&gt;
+&lt;p&gt;The search runs in the browser. It needs the &lt;code&gt;doc-search.js&lt;/code&gt; script, which a
+site started with &lt;code&gt;kitchen-sink init&lt;/code&gt; has (copy it from the &lt;code&gt;website-src&lt;/code&gt;
+directory of Kitchen-Sink otherwise), and it reads &lt;code&gt;/json/doc-search.json&lt;/code&gt;, a
+file produced for any site that has documentation pages. That file has one
+entry for the introduction of each page and one entry per heading, each with
+its &lt;code&gt;url&lt;/code&gt;, &lt;code&gt;title&lt;/code&gt;, &lt;code&gt;group&lt;/code&gt;, &lt;code&gt;heading&lt;/code&gt; and &lt;code&gt;text&lt;/code&gt;.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-navigation.html" rel="alternate"/><summary type="text">How readers find their way across the pages of a documentation.</summary></entry><entry><id>https://kitchensink-tech.github.io/podman-image.html</id><title type="text">A team site in a podman container</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;The &lt;a href="https://github.com/kitchensink-tech/kitchensink/tree/main/deploy/podman"&gt;&lt;code&gt;deploy/podman/&lt;/code&gt;&lt;/a&gt;
+directory of the repository builds one image holding &lt;code&gt;kitchen-sink&lt;/code&gt;, a pinned
+&lt;a href="https://oauth2-proxy.github.io/oauth2-proxy/"&gt;oauth2-proxy&lt;/a&gt; release, &lt;code&gt;git&lt;/code&gt;
+and graphviz. The container is configured with environment variables and
+secret files only; at start it:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;clones the site’s repository (shallow, one branch or tag);
+&lt;/li&gt;
+&lt;li&gt;starts oauth2-proxy on &lt;code&gt;127.0.0.1:4180&lt;/code&gt;, mounted at &lt;code&gt;/api/oauth2&lt;/code&gt;;
+&lt;/li&gt;
+&lt;li&gt;runs &lt;code&gt;kitchen-sink serve --servMode SERVE&lt;/code&gt; on the site, with &lt;a href="/forward-auth.html"&gt;forward
+authentication&lt;/a&gt; against oauth2-proxy (&lt;code&gt;/api/oauth2/&lt;/code&gt;
+exempt and proxied to it) and &lt;a href="/features.html#automatic-https-acme"&gt;ACME certificates&lt;/a&gt;;
+&lt;/li&gt;
+&lt;li&gt;watches both processes: when one exits, the container exits, and the
+service manager restarts it.
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;It is the &lt;a href="/forward-auth.html#google-workspace-via-oauth2-proxy"&gt;Google Workspace recipe&lt;/a&gt;
+of the forward-authentication page, packaged. One container serves one site;
+the image is built locally, nothing is published to a registry.&lt;/p&gt;
+&lt;h2 id="build"&gt;Build&lt;/h2&gt;
+&lt;p&gt;From the root of a checkout of the repository:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ podman build -t localhost/kitchen-sink-oauth2 -f deploy/podman/Containerfile .&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;The first build compiles kitchen-sink and its dependencies with GHC 9.10.3,
+which takes a while; later builds reuse the dependency layer unless the
+&lt;code&gt;.cabal&lt;/code&gt; file changes. The versions and checksums of ghcup and oauth2-proxy are
+build arguments at the top of the &lt;code&gt;Containerfile&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id="configure"&gt;Configure&lt;/h2&gt;
+&lt;p&gt;Copy &lt;code&gt;deploy/podman/env.example&lt;/code&gt;, which documents every setting, and fill it
+in. The main ones:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;KS_GIT_REPO&lt;/code&gt;, &lt;code&gt;KS_GIT_REF&lt;/code&gt;, &lt;code&gt;KS_SITE_SUBDIR&lt;/code&gt;: the repository, its branch
+or tag, and the site’s directory in it.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;KS_DOMAIN&lt;/code&gt;: the public host name.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;KS_TLS&lt;/code&gt;: &lt;code&gt;acme&lt;/code&gt; (default) with &lt;code&gt;KS_ACME_CONTACT&lt;/code&gt; and &lt;code&gt;KS_ACME_DIRECTORY&lt;/code&gt;
+(&lt;code&gt;letsencrypt-staging&lt;/code&gt; to try, then &lt;code&gt;letsencrypt&lt;/code&gt;); &lt;code&gt;files&lt;/code&gt; for certificate
+files; &lt;code&gt;none&lt;/code&gt; for plain HTTP behind a proxy that terminates TLS.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;KS_AUTH&lt;/code&gt;: &lt;code&gt;oauth2-proxy&lt;/code&gt; (default) or &lt;code&gt;none&lt;/code&gt;. With oauth2-proxy,
+&lt;code&gt;KS_OAUTH2_CLIENT_ID&lt;/code&gt; and &lt;code&gt;KS_OAUTH2_EMAIL_DOMAINS&lt;/code&gt; (who may read the site)
+and/or &lt;code&gt;KS_OAUTH2_AUTHENTICATED_EMAILS_FILE&lt;/code&gt;. Any other oauth2-proxy option
+can be passed as an &lt;code&gt;OAUTH2_PROXY_*&lt;/code&gt; variable, which oauth2-proxy reads
+itself.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Secrets are files, never environment variables. Create them as podman secrets,
+which are mounted in &lt;code&gt;/run/secrets&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;ks-git-token&lt;/code&gt;: a fine-grained GitHub token with read-only access to the
+contents of the site’s repository, for an &lt;code&gt;https://&lt;/code&gt; URL; or &lt;code&gt;ks-git-ssh-key&lt;/code&gt;,
+a read-only deploy key, for a &lt;code&gt;git@github.com:&lt;/code&gt; URL (GitHub’s host keys are
+in the image). The token is handed to git by an askpass helper, so it
+appears in no URL, argument or environment.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;ks-oauth2-client-secret&lt;/code&gt;: the secret of the OAuth client.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;ks-oauth2-cookie-secret&lt;/code&gt;: 32 random characters.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;podman secret create ks-git-token ./token
+podman secret create ks-oauth2-client-secret ./client-secret
+openssl rand -hex 16 | tr -d '\n' | podman secret create ks-oauth2-cookie-secret -
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;In the Google Cloud console, the OAuth client is of type “Web application”,
+with the authorized redirect URI &lt;code&gt;https://&amp;lt;KS_DOMAIN&amp;gt;/api/oauth2/callback&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;The site’s own &lt;code&gt;kitchen-sink.json&lt;/code&gt; is kept: the container only puts the
+&lt;code&gt;/api/oauth2&lt;/code&gt; proxy directive in front of its &lt;code&gt;api&lt;/code&gt; directives.&lt;/p&gt;
+&lt;h2 id="run"&gt;Run&lt;/h2&gt;
+&lt;p&gt;The container listens on &lt;code&gt;8443&lt;/code&gt; (HTTPS) as an unprivileged user. TLS-ALPN-01
+validates a name by connecting to port 443, so publish the host’s 443 onto it.
+A rootless podman may publish 443 once the host allows it
+(&lt;code&gt;sysctl net.ipv4.ip_unprivileged_port_start=443&lt;/code&gt;). Keep the ACME state on a
+volume, or every restart asks for new certificates.&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;podman run --detach --name kitchen-sink-site \
+  --env-file ./site.env \
+  --secret ks-git-token \
+  --secret ks-oauth2-client-secret \
+  --secret ks-oauth2-cookie-secret \
+  --publish 443:8443 \
+  --volume kitchen-sink-acme:/var/lib/kitchen-sink/acme \
+  localhost/kitchen-sink-oauth2
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;For a systemd service, &lt;code&gt;deploy/podman/kitchen-sink-site.container&lt;/code&gt; is the same
+as a &lt;a href="https://docs.podman.io/en/latest/markdown/podman-systemd.unit.5.html"&gt;quadlet&lt;/a&gt;:
+copy it to &lt;code&gt;~/.config/containers/systemd/&lt;/code&gt;, then &lt;code&gt;systemctl --user daemon-reload&lt;/code&gt; and &lt;code&gt;systemctl --user start kitchen-sink-site&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id="updating-the-site"&gt;Updating the site&lt;/h2&gt;
+&lt;p&gt;The site is cloned once, at start: restart the container to serve a new
+commit, let a push refresh it (&lt;a href="#on-every-push"&gt;below&lt;/a&gt;), or pull on a
+period (&lt;a href="#periodically"&gt;below&lt;/a&gt;). The clone is done by the &lt;code&gt;ks-site-sync&lt;/code&gt;
+script of the image, which fetches and, when there is a new commit, resets the
+checkout when it exists; running it in a live container updates the files in
+place, and &lt;code&gt;serve&lt;/code&gt; reloads the site by itself:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ podman exec kitchen-sink-site ks-site-sync&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;The site’s &lt;code&gt;kitchen-sink.json&lt;/code&gt; is only read at start, so a change to it still
+needs a restart.&lt;/p&gt;
+&lt;h3 id="on-every-push"&gt;On every push&lt;/h3&gt;
+&lt;p&gt;The container can run &lt;code&gt;ks-site-sync&lt;/code&gt; itself when the repository receives a
+push. Mount a GitHub webhook secret, a bearer token, or both, and &lt;code&gt;serve&lt;/code&gt;
+answers a refresh hook at &lt;code&gt;/_kitchen-sink/refresh&lt;/code&gt; (&lt;code&gt;KS_REFRESH_PATH&lt;/code&gt;):&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;A GitHub webhook.&lt;/strong&gt; Create the secret, pass it to the container
+(&lt;code&gt;--secret ks-github-webhook-secret&lt;/code&gt;, or the commented &lt;code&gt;Secret=&lt;/code&gt; line of the
+quadlet), and add a webhook to the repository: payload URL
+&lt;code&gt;https://&amp;lt;KS_DOMAIN&amp;gt;/_kitchen-sink/refresh&lt;/code&gt;, content type
+&lt;code&gt;application/json&lt;/code&gt;, the same secret, “Just the push event”. GitHub signs each
+delivery (&lt;code&gt;X-Hub-Signature-256&lt;/code&gt;); only a push to &lt;code&gt;KS_GIT_REF&lt;/code&gt; (or to the
+default branch when it is empty) refreshes, a &lt;code&gt;ping&lt;/code&gt; is answered, anything
+else is acknowledged and ignored.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A bearer token&lt;/strong&gt; (&lt;code&gt;ks-refresh-token&lt;/code&gt;), for a caller that received the push
+itself, e.g. a deployment tool:
+&lt;code&gt;curl -X POST -H &amp;quot;Authorization: Bearer $(cat token)&amp;quot; https://&amp;lt;KS_DOMAIN&amp;gt;/_kitchen-sink/refresh&lt;/code&gt;.
+Any authorized call refreshes.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;pre&gt;&lt;code&gt;openssl rand -hex 32 | tr -d '\n' | podman secret create ks-github-webhook-secret -
+openssl rand -hex 32 | tr -d '\n' | podman secret create ks-refresh-token -
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The hook is checked before the sign-in, with its own secrets, so GitHub can
+reach it on a protected site; any other request on that path, or without a
+valid signature or token, is refused. The answer comes at once and the pull
+runs in the background, two seconds later (&lt;code&gt;KS_REFRESH_DEBOUNCE&lt;/code&gt;): the
+triggers that arrive in between give one pull, and pulls never overlap.
+&lt;code&gt;podman logs&lt;/code&gt; shows each pull and its outcome.&lt;/p&gt;
+&lt;p&gt;Outside the image, the hook is &lt;code&gt;serve&lt;/code&gt;’s own: &lt;code&gt;--refreshCommand &amp;lt;shell command&amp;gt;&lt;/code&gt; turns it on, with &lt;code&gt;--refreshTokenFile&lt;/code&gt; and/or
+&lt;code&gt;--refreshGithubSecretFile&lt;/code&gt;, and optionally &lt;code&gt;--refreshPath&lt;/code&gt;,
+&lt;code&gt;--refreshGitRef&lt;/code&gt; and &lt;code&gt;--refreshDebounce&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="periodically"&gt;Periodically&lt;/h3&gt;
+&lt;p&gt;Without a webhook (a repository that cannot reach the container, or as a
+safety net next to one), set &lt;code&gt;KS_GIT_PULL_INTERVAL&lt;/code&gt;: the container runs
+&lt;code&gt;ks-site-sync&lt;/code&gt; on that period, e.g. &lt;code&gt;KS_GIT_PULL_INTERVAL=5m&lt;/code&gt; (a number of
+seconds, or a number followed by &lt;code&gt;s&lt;/code&gt;, &lt;code&gt;m&lt;/code&gt;, &lt;code&gt;h&lt;/code&gt; or &lt;code&gt;d&lt;/code&gt;; empty, the default,
+turns it off; anything else stops the container at start). The next pull
+starts that long after the previous one ended. Each pull is logged, with the
+new commit and its subject when the checkout moved:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;ks-site-sync: updated 1a2b3c4 -&amp;gt; 5d6e7f8: Fix the team page&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;A failed fetch (the repository unreachable, a revoked token, or a fetch that
+takes longer than &lt;code&gt;KS_GIT_FETCH_TIMEOUT&lt;/code&gt;, &lt;code&gt;5m&lt;/code&gt; by default) leaves the checkout
+as it was, so the last good commit keeps being served, and the next period tries again. Pulls
+never overlap, also with the refresh hook: a push received during a pull is
+pulled right after it.&lt;/p&gt;
+&lt;h2 id="things-to-know"&gt;Things to know&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The repository is trusted.&lt;/strong&gt; A site’s
+&lt;a href="/sections.html"&gt;generator sections&lt;/a&gt; run commands, inside the container, at
+load time. Only point the image at a repository whose writers you trust
+with that container.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Until the first certificate arrives, HTTPS handshakes fail.&lt;/strong&gt; Watch the
+logs (&lt;code&gt;podman logs kitchen-sink-site&lt;/code&gt;) and start with &lt;code&gt;letsencrypt-staging&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;/status&lt;/code&gt; and &lt;code&gt;/metrics&lt;/code&gt; are behind the sign-in&lt;/strong&gt;, like every page (see the
+&lt;a href="/forward-auth.html#known-limits"&gt;known limits&lt;/a&gt; of forward authentication).
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Testing locally.&lt;/strong&gt; &lt;code&gt;bash scripts/podman-smoke-test.sh&lt;/code&gt; builds the image,
+commits a scaffolded site to a local repository, and runs the container on
+it, without authentication and then with oauth2-proxy and a made-up Google
+client (checking the redirect to the sign-in, the exempt &lt;code&gt;/api/oauth2/&lt;/code&gt;
+routes, and &lt;code&gt;ks-site-sync&lt;/code&gt;), and then with a periodic pull. It talks neither to Google nor to an ACME
+server.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/podman-image.html" rel="alternate"/><summary type="text">A container image, built with podman, that clones a kitchen-sink site from a private GitHub repository and serves it to a team: sign-in with Google Workspace through oauth2-proxy, and certificates from Let's Encrypt.</summary></entry><entry><id>https://kitchensink-tech.github.io/getting-started.html</id><title type="text">Getting started</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;h3 id="expectations"&gt;expectations&lt;/h3&gt;
 &lt;p&gt;At its core, KitchenSink is a static-site generator &lt;em&gt;library&lt;/em&gt; with merely a
 &lt;em&gt;default theme&lt;/em&gt;. That is, you can have multiple integration modes to run
 a KitchenSink-generated blog.&lt;/p&gt;
@@ -161,7 +647,7 @@ you know how to install and run programming tools on your machine.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;some &lt;code&gt;git&lt;/code&gt; installation
 &lt;/li&gt;
-&lt;li&gt;some Haskell installation with &lt;code&gt;cabal&lt;/code&gt; (tested with &lt;code&gt;ghc&lt;/code&gt; 9.2.4), we recommend &lt;a href="https://www.haskell.org/ghcup/"&gt;ghcup&lt;/a&gt; if you have no Haskell toolchain preference yet
+&lt;li&gt;some Haskell installation with &lt;code&gt;cabal&lt;/code&gt; (tested with &lt;code&gt;ghc&lt;/code&gt; 9.10.3), we recommend &lt;a href="https://www.haskell.org/ghcup/"&gt;ghcup&lt;/a&gt; if you have no Haskell toolchain preference yet
 &lt;/li&gt;
 &lt;li&gt;(optional) &lt;code&gt;graphviz&lt;/code&gt; for generating images from dot-sources
 &lt;/li&gt;
@@ -214,52 +700,43 @@ with an error), &lt;code&gt;produce&lt;/code&gt; reports it on stderr, still wri
 and exits non-zero at the end. Pass &lt;code&gt;--abortOnError&lt;/code&gt; to stop at the first
 failing target instead.&lt;/p&gt;
 &lt;script src="js/copy-snippets.js"&gt;&lt;/script&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/getting-started.html" rel="alternate"/><summary type="text">This article gets you started with KitchenSink. As of date, you need some amount of programming know-how.</summary></entry><entry><id>https://kitchensink-tech.github.io/corporate-layout.html</id><title type="text">Acme Cloud</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;div class="hero"&gt;&lt;h1&gt;Acme Cloud&lt;/h1&gt;&lt;p class="hero-subtitle"&gt;Track team spend in real time, without the spreadsheet gymnastics. Set up in an afternoon, keep everyone honest for years.&lt;/p&gt;&lt;div class="hero-actions"&gt;&lt;a class="button" href="#pricing"&gt;See pricing&lt;/a&gt;&lt;a class="button secondary" href="#contact"&gt;Talk to sales&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;Why teams switch to Acme Cloud&lt;/h2&gt;&lt;div class="feature-grid"&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Live budgets&lt;/h3&gt;&lt;p&gt;Every team sees its own bucket update as spend happens, not at month-end reconciliation.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Delegated keys&lt;/h3&gt;&lt;p&gt;Hand a scoped key to a sub-team or a robot; reclaim what it does not use.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Audit trail&lt;/h3&gt;&lt;p&gt;Every consumption and replenishment is timestamped and attributable, no export required.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;table class="pricing-table"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th class="pricing-feature-header"&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Starter&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$0&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Team&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$29/mo&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Scale&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;Talk to us&lt;/div&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Buckets&lt;/td&gt;&lt;td class="pricing-value"&gt;3&lt;/td&gt;&lt;td class="pricing-value"&gt;25&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Delegated keys&lt;/td&gt;&lt;td class="pricing-value"&gt;1&lt;/td&gt;&lt;td class="pricing-value"&gt;20&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Support&lt;/td&gt;&lt;td class="pricing-value"&gt;Community&lt;/td&gt;&lt;td class="pricing-value"&gt;Priority&lt;/td&gt;&lt;td class="pricing-value"&gt;Dedicated&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;What our early customers say&lt;/h2&gt;&lt;div class="testimonial-strip"&gt;&lt;div class="testimonial"&gt;We went from a shared spreadsheet nobody trusted to a dashboard every team lead checks before standup.&lt;span class="testimonial-author"&gt;Head of Platform, mid-size fintech&lt;/span&gt;&lt;/div&gt;&lt;div class="testimonial"&gt;Delegated keys are the feature that sold the rest of the team: our robots finally have their own budget instead of one shared secret.&lt;span class="testimonial-author"&gt;Staff engineer, dev tooling team&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;div class="cta-banner" id="contact"&gt;&lt;h2&gt;Ready to see it on your own numbers?&lt;/h2&gt;&lt;p&gt;No credit card. Import a CSV of last month&amp;#39;s spend and get a live dashboard in minutes.&lt;/p&gt;&lt;a class="button" href="mailto:hello@example.invalid"&gt;Get started&lt;/a&gt;&lt;/div&gt;
-&lt;/section&gt;&lt;section class="main-section"&gt;&lt;p&gt;&amp;#8203;&lt;/p&gt;
-&lt;p&gt;This page uses the &lt;code&gt;corporate&lt;/code&gt; article layout: set
-&lt;code&gt;{“layout”:“corporate”}&lt;/code&gt; in &lt;code&gt;base:build-info.json&lt;/code&gt; and
-import &lt;code&gt;/css/corporate.css&lt;/code&gt; next to the usual stylesheets. Unlike
-the &lt;code&gt;article&lt;/code&gt; layout, it renders no byline, no publication date,
-and no topic links or glossary — only the site-wide menu and footer plus
-whatever sections the page declares, each as its own full-width section.
-Every section above is a &lt;code&gt;main-content.tramaj-doc&lt;/code&gt; section that reads a
-&lt;code&gt;dataset.json&lt;/code&gt; cell and imports a component from
-&lt;a href="/corporate-components.html"&gt;&lt;code&gt;corporate.cmark-tramaj&lt;/code&gt;&lt;/a&gt;, rather than
-hand-written HTML per page. See &lt;a href="/layouts.html"&gt;layouts&lt;/a&gt; for the other
-article layouts and &lt;a href="/corporate-components.html"&gt;corporate components&lt;/a&gt; for
-the library’s documented fields.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/corporate-layout.html" rel="alternate"/><summary type="text">A `corporate` layout example: a fictional marketing page for an "Acme Cloud" product, composed from the `corporate.cmark-tramaj` component library (hero, feature grid, pricing table, call to action, testimonial strip) instead of hand-written HTML.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-navigation.html</id><title type="text">Navigation and search</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Every &lt;a href="/documentation-layout.html"&gt;documentation page&lt;/a&gt; comes with the list of
-all the pages of the documentation and with a search box. There is nothing to
-write for either of them: both are built from the pages that use the
-&lt;code&gt;documentation&lt;/code&gt; layout.&lt;/p&gt;
-&lt;h2 id="the-list-of-pages"&gt;The list of pages&lt;/h2&gt;
-&lt;p&gt;The sidebar lists the titles of the pages, by group, in the &lt;a href="/documentation-ordering.html"&gt;order of the
-documentation&lt;/a&gt;. The page being read is
-highlighted. On a narrow screen the list moves above the content, folded.&lt;/p&gt;
-&lt;h2 id="the-search-box"&gt;The search box&lt;/h2&gt;
-&lt;p&gt;The search box of the header looks for the typed words in the documentation
-pages only: their titles, their headings and their text. A result leads to the
-heading under which the words were found, not merely to the page.&lt;/p&gt;
-&lt;p&gt;Press &lt;code&gt;/&lt;/code&gt; to jump to the search box, use the arrow keys to pick a result and
-&lt;code&gt;Enter&lt;/code&gt; to open it.&lt;/p&gt;
-&lt;h2 id="the-search-index"&gt;The search index&lt;/h2&gt;
-&lt;p&gt;The search runs in the browser. It needs the &lt;code&gt;doc-search.js&lt;/code&gt; script, which a
-site started with &lt;code&gt;kitchen-sink init&lt;/code&gt; has (copy it from the &lt;code&gt;website-src&lt;/code&gt;
-directory of Kitchen-Sink otherwise), and it reads &lt;code&gt;/json/doc-search.json&lt;/code&gt;, a
-file produced for any site that has documentation pages. That file has one
-entry for the introduction of each page and one entry per heading, each with
-its &lt;code&gt;url&lt;/code&gt;, &lt;code&gt;title&lt;/code&gt;, &lt;code&gt;group&lt;/code&gt;, &lt;code&gt;heading&lt;/code&gt; and &lt;code&gt;text&lt;/code&gt;.&lt;/p&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-navigation.html" rel="alternate"/><summary type="text">How readers find their way across the pages of a documentation.</summary></entry><entry><id>https://kitchensink-tech.github.io/sections.html</id><title type="text">The section-based format</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;In my &lt;a href="https://dicioccio.fr/how-this-blog-works.html"&gt;first article about why I wrote my own
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/getting-started.html" rel="alternate"/><summary type="text">This article gets you started with KitchenSink. As of date, you need some amount of programming know-how.</summary></entry><entry><id>https://kitchensink-tech.github.io/documentation-layout.html</id><title type="text">The documentation layout</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;Set the layout of a page to &lt;code&gt;documentation&lt;/code&gt; to render it as a page of a
+documentation. This very page is written with it: one sidebar lists the pages
+of the documentation, the other one lists the headings of the page (on a narrow
+screen both move above the content), the header has a search box, and the links
+at the bottom lead to the previous and next pages of the documentation.&lt;/p&gt;
+&lt;h2 id="using-the-layout"&gt;Using the layout&lt;/h2&gt;
+&lt;p&gt;In the &lt;code&gt;base:build-info.json&lt;/code&gt; section of a page, use the &lt;code&gt;documentation&lt;/code&gt;
+layout and, optionally, a &lt;code&gt;group&lt;/code&gt; and an &lt;code&gt;order&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;=base:build-info.json
+{&amp;quot;layout&amp;quot;:&amp;quot;documentation&amp;quot;
+,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;
+,&amp;quot;group&amp;quot;:&amp;quot;The documentation layout&amp;quot;
+,&amp;quot;order&amp;quot;:30
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then import the stylesheet of the layout next to the other ones, in a
+&lt;code&gt;base:main-css.css&lt;/code&gt; section:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;@import &amp;quot;/css/documentation.css&amp;quot;;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;You can also start such a page with
+&lt;code&gt;kitchen-sink newarticle --layout documentation&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id="the-table-of-contents"&gt;The table of contents&lt;/h2&gt;
+&lt;p&gt;The table of contents lists the second and third level headings (&lt;code&gt;#&lt;/code&gt; and &lt;code&gt;##&lt;/code&gt;
+in the markdown of the &lt;code&gt;main-content&lt;/code&gt; sections). A page without any heading has
+no table of contents.&lt;/p&gt;
+&lt;h2 id="moving-between-pages"&gt;Moving between pages&lt;/h2&gt;
+&lt;p&gt;All the pages that use the &lt;code&gt;documentation&lt;/code&gt; layout are part of one
+documentation, sorted as explained in &lt;a href="/documentation-ordering.html"&gt;ordering documentation
+pages&lt;/a&gt;. Each page lists them all, see &lt;a href="/documentation-navigation.html"&gt;navigation
+and search&lt;/a&gt;.&lt;/p&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/documentation-layout.html" rel="alternate"/><summary type="text">A layout for technical documentation: the list of the pages, a search box, a table of contents of the page, and links to the previous and next pages.</summary></entry><entry><id>https://kitchensink-tech.github.io/sections.html</id><title type="text">The section-based format</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;In my &lt;a rel="noreferrer" href="https://dicioccio.fr/how-this-blog-works.html"&gt;first article about why I wrote my own
 blog-engine&lt;/a&gt;, I
 introduce an important separation between content and structure of articles. In
 short, the &lt;em&gt;meaty content&lt;/em&gt; is what readers are interested in, whereas structure
 is what readers navigate. You need both meaty content and some structure to
 make an article. However, you do not want to alternate switching between the
-two to &lt;a href="https://en.wikipedia.org/wiki/Flow_(psychology)"&gt;protect your state of
+two to &lt;a rel="noreferrer" href="https://en.wikipedia.org/wiki/Flow_(psychology)"&gt;protect your state of
 flow&lt;/a&gt; while writing.&lt;/p&gt;
 &lt;p&gt;I grew the section-based format out of frustration using blogs that require
 templates with partials and special directory listings: I always felt like the
@@ -296,7 +773,7 @@ titles may be a stretch.&lt;/p&gt;
 Instead, this article list sections supported by KitchenSink. Modifying the
 KitchenSink engine to support new sections is out of scope of this article.
 You’ll find plenty of section-based format examples by browsing the
-&lt;a href="https://github.com/kitchensink-tech/kitchensink/tree/main/website-src"&gt;source-files for this very
+&lt;a rel="noreferrer" href="https://github.com/kitchensink-tech/kitchensink/tree/main/website-src"&gt;source-files for this very
 website&lt;/a&gt;,
 KitchenSink names section-based format with the &lt;code&gt;.cmark&lt;/code&gt; extension for
 convenience (because the meaty-content is written in CommonMark).&lt;/p&gt;
@@ -322,8 +799,12 @@ of a reading column, no byline/date/topics), composed from the
 &lt;a href="/corporate-components.html"&gt;corporate components&lt;/a&gt; tramaj library, and
 &lt;code&gt;not-found&lt;/code&gt; for the page a web server shows for a missing URL (always written
 to &lt;code&gt;/404.html&lt;/code&gt; whatever the source file is named, &lt;code&gt;noindex&lt;/code&gt; by default, and
-left out of the sitemap, the feeds and the article listings). Overall, except for index,
-topics, documentation and corporate, the layout of content does not
+left out of the sitemap, the feeds and the article listings), and
+&lt;code&gt;chromeless-article&lt;/code&gt; for &lt;a href="/chromeless-article-layout.html"&gt;articles on a site that brings its own
+chrome&lt;/a&gt; (the bare body of &lt;code&gt;listing&lt;/code&gt;, without
+navigation, search box or footer, but with an article’s metadata: OpenGraph
+type &lt;code&gt;article&lt;/code&gt; and a JSON-LD &lt;code&gt;BlogPosting&lt;/code&gt;). Overall, except for index,
+topics, documentation, corporate and chromeless-article, the layout of content does not
 change significantly besides the HTML-nesting (which then allows you to modify
 CSS or hijack DOM elements for single-page apps).&lt;/p&gt;
 &lt;p&gt;An optional &lt;code&gt;order&lt;/code&gt; number sorts the pages of the &lt;code&gt;documentation&lt;/code&gt; layout (see
@@ -332,10 +813,20 @@ CSS or hijack DOM elements for single-page apps).&lt;/p&gt;
 and Archived articles are treated slightly differently from Public articles in
 listing or in the home page: they are ranked lower and they do not carry a
 summary. A warning is also inserted on Upcoming and Archived articles.&lt;/p&gt;
+&lt;p&gt;An optional &lt;code&gt;externalLinks&lt;/code&gt; object controls how the links of the page’s cmark
+sections (main content, summary, callout and faq bodies) that point to another
+host are rendered. With &lt;code&gt;{&amp;quot;noreferrer&amp;quot;: true}&lt;/code&gt;, every link whose target starts
+with &lt;code&gt;http://&lt;/code&gt;, &lt;code&gt;https://&lt;/code&gt; or &lt;code&gt;//&lt;/code&gt; gets a &lt;code&gt;rel=&amp;quot;noreferrer&amp;quot;&lt;/code&gt; attribute, so the
+browser sends no &lt;code&gt;Referer&lt;/code&gt; header when a reader follows it (this page uses it:
+the favicon link below carries the attribute). Relative links such as
+&lt;code&gt;/documentation-layout.html&lt;/code&gt; and in-page anchors are left alone, and so are
+anchors written as raw HTML. Without the field (or with &lt;code&gt;false&lt;/code&gt;), links are
+rendered as written.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;example&lt;/strong&gt;&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;=base:build-info.json
 {&amp;quot;layout&amp;quot;:&amp;quot;article&amp;quot;
 ,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;
+,&amp;quot;externalLinks&amp;quot;:{&amp;quot;noreferrer&amp;quot;:true}
 }
 &lt;/code&gt;&lt;/pre&gt;
 &lt;/div&gt;
@@ -344,7 +835,7 @@ summary. A warning is also inserted on Upcoming and Archived articles.&lt;/p&gt;
 &lt;p&gt;Contains bibliographical information such as the title and author of the
 article. Optionally, you can add some link to a representative image.&lt;/p&gt;
 &lt;p&gt;Titles and authors are used throughout where it makes sense.&lt;/p&gt;
-&lt;p&gt;You can also overload the &lt;a href="https://www.w3.org/2005/10/howto-favicon"&gt;favicon&lt;/a&gt;
+&lt;p&gt;You can also overload the &lt;a rel="noreferrer" href="https://www.w3.org/2005/10/howto-favicon"&gt;favicon&lt;/a&gt;
 using the &lt;code&gt;faviconUrl&lt;/code&gt; JSON key.&lt;/p&gt;
 &lt;p&gt;&lt;strong&gt;example&lt;/strong&gt;&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;=base:preamble.json
@@ -475,7 +966,7 @@ some content that will not show up in the article
 &lt;div class="section-details"&gt;
 &lt;p&gt;Some CSS block that is inlined in the HTML header. Includes are supported via
 the &lt;code&gt;@import&lt;/code&gt; CSS directive (note KitchenSink doesn’t interpret the CSS, it
-merely defers the &lt;a href="https://developer.mozilla.org/en-US/docs/Web/CSS/@import"&gt;import-feature in CSS&lt;/a&gt; that web browsers implement).&lt;/p&gt;
+merely defers the &lt;a rel="noreferrer" href="https://developer.mozilla.org/en-US/docs/Web/CSS/@import"&gt;import-feature in CSS&lt;/a&gt; that web browsers implement).&lt;/p&gt;
 &lt;p&gt;Most often you’ll &lt;code&gt;@import&lt;/code&gt; some repeated CSS for your specific layout and then
 tune some rules that match the generated HTML structure and CSS classes you may
 have added in your articles.&lt;/p&gt;
@@ -556,7 +1047,7 @@ At this point I assume that KitchenSink users are tech-savvy geeks.&lt;/p&gt;
 &lt;/div&gt;
 &lt;/section&gt;&lt;section class="main-section"&gt;&lt;h3 id="dhall-removed"&gt;dhall [removed]&lt;/h3&gt;
 &lt;div class="section-details"&gt;
-&lt;p&gt;Kitchen-Sink used to pre-process sections with &lt;a href="https://dhall-lang.org/"&gt;Dhall&lt;/a&gt;
+&lt;p&gt;Kitchen-Sink used to pre-process sections with &lt;a rel="noreferrer" href="https://dhall-lang.org/"&gt;Dhall&lt;/a&gt;
 expressions. That format was removed: a &lt;code&gt;.dhall&lt;/code&gt; section is now rejected at
 load time with an error naming the file. Use a &lt;code&gt;tramaj-json&lt;/code&gt; section (a value
 answering &lt;code&gt;{format, contents}&lt;/code&gt;) or a &lt;code&gt;tramaj-doc&lt;/code&gt; section (a document tree
@@ -620,7 +1111,7 @@ b;51
 &lt;/section&gt;&lt;section class="main-section"&gt;&lt;h3 id="mustache-templates-experimental"&gt;Mustache templates [experimental]&lt;/h3&gt;
 &lt;div class="section-details"&gt;
 &lt;p&gt;A well-known templating language for substituting a few variables in text
-objects is the &lt;a href="http://mustache.github.io/mustache.5.html"&gt;Mustache&lt;/a&gt; template language.&lt;/p&gt;
+objects is the &lt;a rel="noreferrer" href="http://mustache.github.io/mustache.5.html"&gt;Mustache&lt;/a&gt; template language.&lt;/p&gt;
 &lt;p&gt;As of today the implementation is as follows:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;Evaluation occurs at Site-Loading time (i.e., once for a running blog in server mode).
