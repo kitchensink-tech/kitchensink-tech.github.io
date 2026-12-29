@@ -115,7 +115,8 @@ left out of the sitemap, the feeds and the article listings), and
 &lt;code&gt;chromeless-article&lt;/code&gt; for &lt;a href="/chromeless-article-layout.html"&gt;articles on a site that brings its own
 chrome&lt;/a&gt; (the bare body of &lt;code&gt;listing&lt;/code&gt;, without
 navigation, search box or footer, but with an article’s metadata: OpenGraph
-type &lt;code&gt;article&lt;/code&gt; and a JSON-LD &lt;code&gt;BlogPosting&lt;/code&gt;). Overall, except for index,
+type &lt;code&gt;article&lt;/code&gt; and a JSON-LD &lt;code&gt;BlogPosting&lt;/code&gt;), and &lt;code&gt;dynamic&lt;/code&gt; for &lt;a href="/dynamic-pages.html"&gt;pages computed
+at each request&lt;/a&gt; by &lt;code&gt;serve --dynamic&lt;/code&gt;. Overall, except for index,
 topics, documentation, corporate and chromeless-article, the layout of content does not
 change significantly besides the HTML-nesting (which then allows you to modify
 CSS or hijack DOM elements for single-page apps).&lt;/p&gt;
@@ -712,7 +713,7 @@ cabal install
 bash scaffolding/sourcedir.sh site-source
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;&lt;strong&gt;start the live-edit server&lt;/strong&gt;&lt;/p&gt;
-&lt;pre&gt;&lt;code class="language-console"&gt;kitchen-sink serve --srcDir site-source/ --outDir www/ --servMode DEV --port 7655
+&lt;pre&gt;&lt;code class="language-console"&gt;kitchen-sink serve --srcDir site-source/ --outDir www/ --servMode DEV --httpPort 7655
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;Then navigate to &lt;code&gt;http://localhost:7655/&lt;/code&gt; you’ll notice there are a few things
 to tune.  Things like the page title must be changed in the
@@ -728,10 +729,7 @@ into account).&lt;/p&gt;
 &lt;a href="/kitchen-sink-dot-json"&gt;&lt;code&gt;kitchen-sink.json&lt;/code&gt;&lt;/a&gt; file to give some title to your
 website and prepare tell the URL that will host your website once it is
 uploaded.&lt;/p&gt;
-&lt;p&gt;You either &lt;strong&gt;run &lt;code&gt;produce&lt;/code&gt; on the live preview&lt;/strong&gt; (note: as of today when you edit
-the &lt;code&gt;kitchen-sink.json&lt;/code&gt; file, you need to restart the server for all parameters
-to be taken into account) while running KitchenSink in serve mode.&lt;/p&gt;
-&lt;p&gt;&lt;strong&gt;Alternatively&lt;/strong&gt; you separately run the following command:&lt;/p&gt;
+&lt;p&gt;Then run the following command (the live-edit server can keep running):&lt;/p&gt;
 &lt;pre&gt;&lt;code class="language-console"&gt;kitchen-sink produce --srcDir site-source/ --outDir www/
 &lt;/code&gt;&lt;/pre&gt;
 &lt;p&gt;At this point the &lt;code&gt;www&lt;/code&gt; output dir should have the content for your website.&lt;/p&gt;
@@ -740,7 +738,295 @@ with an error), &lt;code&gt;produce&lt;/code&gt; reports it on stderr, still wri
 and exits non-zero at the end. Pass &lt;code&gt;--abortOnError&lt;/code&gt; to stop at the first
 failing target instead.&lt;/p&gt;
 &lt;script src="js/copy-snippets.js"&gt;&lt;/script&gt;
-&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/getting-started.html" rel="alternate"/><summary type="text">This article gets you started with KitchenSink. As of date, you need some amount of programming know-how.</summary></entry><entry><id>https://kitchensink-tech.github.io/podman-image.html</id><title type="text">A team site in a podman container</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;The &lt;a href="https://github.com/kitchensink-tech/kitchensink/tree/main/deploy/podman"&gt;&lt;code&gt;deploy/podman/&lt;/code&gt;&lt;/a&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/getting-started.html" rel="alternate"/><summary type="text">This article gets you started with KitchenSink. As of date, you need some amount of programming know-how.</summary></entry><entry><id>https://kitchensink-tech.github.io/dynamic-pages.html</id><title type="text">Dynamic pages (experimental)</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;div class="experimental"&gt;
+&lt;p&gt;&lt;strong&gt;Experimental.&lt;/strong&gt; Dynamic pages are a first cut: &lt;code&gt;GET&lt;/code&gt; requests only, a single
+read-only sqlite database, no page layout, and a basic sign-in. Keys and
+behavior may still change. Read &lt;a href="#what-sign-in-does-and-does-not-protect"&gt;what sign-in does and does not
+protect&lt;/a&gt; and the &lt;a href="#known-limits"&gt;known
+limits&lt;/a&gt; before putting one on a public address, and report what
+is missing on &lt;a href="https://github.com/kitchensink-tech/kitchensink/issues"&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;/div&gt;
+&lt;p&gt;Every other page of a site is computed from its source files alone. A dynamic
+page also depends on the request: it has a &lt;em&gt;route&lt;/em&gt; (such as &lt;code&gt;/books/:id&lt;/code&gt;), runs
+SQL queries with the parameters of the request, and renders their rows with a
+&lt;a href="/sections-templating.html"&gt;&lt;code&gt;tramaj-doc&lt;/code&gt; section&lt;/a&gt;. The idea comes from
+&lt;a href="https://sql-page.com/"&gt;SQLPage&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Dynamic pages exist only in the &lt;code&gt;serve&lt;/code&gt; command, and only with its &lt;code&gt;--dynamic&lt;/code&gt;
+flag. Without the flag their routes are not served, &lt;code&gt;produce&lt;/code&gt; does not render
+them, and &lt;code&gt;multisite&lt;/code&gt; does not support them.&lt;/p&gt;
+&lt;h2 id="a-first-dynamic-page"&gt;A first dynamic page&lt;/h2&gt;
+&lt;p&gt;Create a database, for instance with the &lt;code&gt;sqlite3&lt;/code&gt; command line:&lt;/p&gt;
+&lt;pre&gt;&lt;code class="language-console"&gt;$ sqlite3 library.db &amp;lt;&amp;lt;'SQL'
+CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, author TEXT, price REAL, owner TEXT);
+INSERT INTO books (title, author, price, owner) VALUES
+  ('A Study in Scarlet', 'Arthur Conan Doyle', 7.5, 'alice'),
+  ('Emma', 'Jane Austen', 9.0, 'alice'),
+  ('Persuasion', 'Jane Austen', 8.0, 'bob');
+SQL
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Declare it in &lt;code&gt;kitchen-sink.json&lt;/code&gt;, under the name &lt;code&gt;main&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;title&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;Example library&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;publishURL&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;https://library.example.org&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;api&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt;&lt;span class="dt"&gt;&amp;quot;tag&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;NoProxying&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;datasources&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt;&lt;span class="dt"&gt;&amp;quot;main&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt;&lt;span class="dt"&gt;&amp;quot;sqlite&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;library.db&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;}}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;Write the page, &lt;code&gt;books.cmark&lt;/code&gt;, in the source directory:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;=base:build-info.json
+{&amp;quot;layout&amp;quot;:&amp;quot;dynamic&amp;quot;,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;,&amp;quot;route&amp;quot;:&amp;quot;/books&amp;quot;}
+
+=base:dataset.sql books
+SELECT id, title, author
+FROM books
+WHERE :author IS NULL OR author = :author
+ORDER BY title
+
+=base:main-content.tramaj-doc
+.html(lang: &amp;quot;en&amp;quot;,
+  .head(
+    .meta(charset: &amp;quot;utf-8&amp;quot;),
+    .title(&amp;quot;Books&amp;quot;),
+    .link(rel: &amp;quot;stylesheet&amp;quot;, href: &amp;quot;/css/article.css&amp;quot;)),
+  .body(
+    .h1(&amp;quot;Books&amp;quot;),
+    .ul(map($ctx.datasets.books, (b) =&amp;gt;
+      .li(.a(href: &amp;quot;/books/`$b.id`&amp;quot;, $b.title), &amp;quot; by &amp;quot;, $b.author)))))
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;And a second one, &lt;code&gt;book.cmark&lt;/code&gt;, for a single book:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;=base:build-info.json
+{&amp;quot;layout&amp;quot;:&amp;quot;dynamic&amp;quot;,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;,&amp;quot;route&amp;quot;:&amp;quot;/books/:id&amp;quot;}
+
+=base:dataset.sql book
+SELECT title, price FROM books WHERE id = :id
+
+=base:main-content.tramaj-doc
+.div(map($ctx.datasets.book, (b) =&amp;gt; .p($b.title, &amp;quot; costs &amp;quot;, $b.price)))
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Then serve the site, from the directory that holds &lt;code&gt;library.db&lt;/code&gt;:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir site-source --servMode SERVE --httpPort 7655 --dynamic&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;/books&lt;/code&gt; lists the three books, &lt;code&gt;/books?author=Jane%20Austen&lt;/code&gt; two of them, and
+&lt;code&gt;/books/2&lt;/code&gt; answers &lt;code&gt;&amp;lt;div&amp;gt;&amp;lt;p&amp;gt;Emma costs 9.0&amp;lt;/p&amp;gt;&amp;lt;/div&amp;gt;&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id="the-datasource"&gt;The datasource&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;datasources&lt;/code&gt; is an object whose entries look like &lt;code&gt;{&amp;quot;sqlite&amp;quot;: &amp;quot;&amp;lt;path&amp;gt;&amp;quot;}&lt;/code&gt;.
+Every query goes to the entry named &lt;code&gt;main&lt;/code&gt;; other entries are accepted but
+nothing uses them.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;A relative path is relative to the directory &lt;code&gt;kitchen-sink&lt;/code&gt; is started from,
+not to &lt;code&gt;--srcDir&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;The file is opened read-only, once per request. A query that writes fails.
+Something else has to create and fill the database.
+&lt;/li&gt;
+&lt;li&gt;When another process is writing, a query waits up to 5 seconds for the lock.
+&lt;/li&gt;
+&lt;li&gt;In &lt;code&gt;DEV&lt;/code&gt; mode, changes to &lt;code&gt;.db&lt;/code&gt;, &lt;code&gt;.sqlite&lt;/code&gt; and &lt;code&gt;.sqlite3&lt;/code&gt; files do not
+reload the site. The next request reads the new rows anyway.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;code&gt;datasources&lt;/code&gt; and &lt;code&gt;auth&lt;/code&gt; are read once, when the daemon starts: restart it after
+changing them.&lt;/p&gt;
+&lt;h2 id="build-info-of-a-dynamic-page"&gt;Build-info of a dynamic page&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;layout&lt;/code&gt;: &lt;code&gt;&amp;quot;dynamic&amp;quot;&lt;/code&gt;. This is what keeps &lt;code&gt;produce&lt;/code&gt; from rendering the page
+as a static one. Use it with &lt;code&gt;&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;&lt;/code&gt; (the default):
+with another status, the layout is unknown and the default one applies.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;route&lt;/code&gt;: the path of the page. This is what makes &lt;code&gt;serve --dynamic&lt;/code&gt; answer
+it. Each segment is a literal or a &lt;code&gt;:name&lt;/code&gt; parameter, which matches any one
+segment.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;rowCap&lt;/code&gt; (optional, default &lt;code&gt;1000&lt;/code&gt;): the most rows each query of the page
+returns. Further rows are dropped silently.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;blobs&lt;/code&gt; (optional, default &lt;code&gt;&amp;quot;base64&amp;quot;&lt;/code&gt;): how &lt;code&gt;BLOB&lt;/code&gt; columns reach the
+template, as base64 text, or as &lt;code&gt;null&lt;/code&gt; with &lt;code&gt;&amp;quot;omit&amp;quot;&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;auth&lt;/code&gt; (optional, default &lt;code&gt;&amp;quot;public&amp;quot;&lt;/code&gt;): &lt;code&gt;&amp;quot;required&amp;quot;&lt;/code&gt; asks for a
+&lt;a href="#sign-in"&gt;sign-in&lt;/a&gt;. Any other value, such as &lt;code&gt;&amp;quot;Required&amp;quot;&lt;/code&gt;, is an error: the
+site does not load. So is &lt;code&gt;&amp;quot;required&amp;quot;&lt;/code&gt; on a page without a &lt;code&gt;route&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;A route matches on the exact number of segments: &lt;code&gt;/books/:id&lt;/code&gt; answers
+&lt;code&gt;/books/2&lt;/code&gt;, but neither &lt;code&gt;/books/2/&lt;/code&gt; nor &lt;code&gt;/books/2/reviews&lt;/code&gt;. Dynamic routes are
+tried before everything else the site serves, so one can hide a static page, an
+&lt;code&gt;/api&lt;/code&gt; proxy or the &lt;code&gt;/status&lt;/code&gt; route. When two routes match the same path, do not
+rely on which one wins. The &lt;code&gt;basePath&lt;/code&gt; of the site is not added to routes.&lt;/p&gt;
+&lt;h2 id="queries"&gt;Queries&lt;/h2&gt;
+&lt;p&gt;Each &lt;code&gt;=base:dataset.sql &amp;lt;name&amp;gt;&lt;/code&gt; section holds one &lt;code&gt;SELECT&lt;/code&gt; statement (anything
+after the first statement is ignored). Its rows are in
+&lt;code&gt;$ctx.datasets.&amp;lt;name&amp;gt;&lt;/code&gt;, an array with one object per row, keyed by column name.&lt;/p&gt;
+&lt;p&gt;A named parameter of the query (&lt;code&gt;:name&lt;/code&gt;, &lt;code&gt;@name&lt;/code&gt; or &lt;code&gt;$name&lt;/code&gt;) takes its value
+from the route parameters first, then from the query string. Values are bound,
+never pasted into the SQL text, so a request cannot inject SQL. A name found in
+neither is &lt;code&gt;NULL&lt;/code&gt;, which makes optional filters easy, as in &lt;code&gt;books.cmark&lt;/code&gt;
+above.&lt;/p&gt;
+&lt;p&gt;Values are always bound as text. Comparing with a column converts them as
+needed (&lt;code&gt;id = :id&lt;/code&gt;), comparing with a computed value does not: write
+&lt;code&gt;count(*) &amp;gt; CAST(:min AS INTEGER)&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;:user_id&lt;/code&gt; is the name of the signed-in user, and &lt;code&gt;NULL&lt;/code&gt; for a visitor who is
+not signed in: &lt;code&gt;?user_id=alice&lt;/code&gt; in the query string does not set it. Do not
+name a route parameter &lt;code&gt;:user_id&lt;/code&gt;: on a public page it would take its value from
+the path, for a visitor who is not signed in.&lt;/p&gt;
+&lt;h2 id="the-template"&gt;The template&lt;/h2&gt;
+&lt;p&gt;The first &lt;code&gt;main-content&lt;/code&gt; section must be a &lt;code&gt;.tramaj-doc&lt;/code&gt;, or the page is not
+served. What it evaluates to is the whole answer: no header, menu, stylesheet or
+footer is added around it, and the page’s other sections (preamble, summary,
+CSS, …) are not used. Text and attribute values are HTML-escaped.&lt;/p&gt;
+&lt;p&gt;Next to &lt;code&gt;datasets&lt;/code&gt;, the &lt;code&gt;$ctx&lt;/code&gt; object has a &lt;code&gt;request&lt;/code&gt;:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;{ method  : Text          -- always &amp;quot;GET&amp;quot;
+, path    : Text          -- the path of the request
+, params  : object        -- the route parameters
+, query   : object        -- the query string
+, cookies : object        -- the cookies, including the session cookie
+, form    : object        -- always empty
+, user    : Text or null  -- the signed-in user
+}
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;All parameters are strings. A dynamic page sees less than a static &lt;code&gt;tramaj-doc&lt;/code&gt;
+section does: only &lt;code&gt;.sql&lt;/code&gt; datasets are in &lt;code&gt;$ctx.datasets&lt;/code&gt;, &lt;code&gt;$ctx.vars&lt;/code&gt; and
+&lt;code&gt;$ctx.pathPrefix&lt;/code&gt; are empty, and libraries cannot be imported.&lt;/p&gt;
+&lt;p&gt;A row that does not exist is not an error: &lt;code&gt;/books/99&lt;/code&gt; answers &lt;code&gt;200&lt;/code&gt; with an
+empty &lt;code&gt;&amp;lt;div&amp;gt;&lt;/code&gt;. A template or a query that fails answers &lt;code&gt;500&lt;/code&gt; with a fixed
+text; the reason is in the log of the daemon (standard error).&lt;/p&gt;
+&lt;h2 id="sign-in"&gt;Sign-in&lt;/h2&gt;
+&lt;p&gt;A page whose build-info says &lt;code&gt;&amp;quot;auth&amp;quot;:&amp;quot;required&amp;quot;&lt;/code&gt; is served only to the users
+listed in &lt;code&gt;kitchen-sink.json&lt;/code&gt;. Hash a password for each of them:&lt;/p&gt;
+&lt;pre&gt;&lt;code class="language-console"&gt;$ kitchen-sink hashpassword
+Password:
+pbkdf2-sha256$210000$&amp;lt;salt&amp;gt;$&amp;lt;digest&amp;gt;
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;The password is not shown while you type it. In a script, give it as the first
+line of the standard input. &lt;code&gt;--password &amp;quot;&amp;lt;password&amp;gt;&amp;quot;&lt;/code&gt; works too, but other users
+of the machine can see the arguments of a running command, and the shell keeps
+them in its history.&lt;/p&gt;
+&lt;p&gt;Then add an &lt;code&gt;auth&lt;/code&gt; key next to &lt;code&gt;datasources&lt;/code&gt;:&lt;/p&gt;
+&lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;auth&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt;&lt;/span&gt;
+&lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="fu"&gt;{&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;provider&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="fu"&gt;{&lt;/span&gt;&lt;span class="dt"&gt;&amp;quot;users&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="ot"&gt;[&lt;/span&gt;&lt;span class="fu"&gt;{&lt;/span&gt;&lt;span class="dt"&gt;&amp;quot;username&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;alice&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;passwordHash&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;&amp;lt;output of hashpassword&amp;gt;&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;span class="ot"&gt;]&lt;/span&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="fu"&gt;,&lt;/span&gt; &lt;span class="dt"&gt;&amp;quot;cookieSecret&amp;quot;&lt;/span&gt;&lt;span class="fu"&gt;:&lt;/span&gt; &lt;span class="st"&gt;&amp;quot;&amp;lt;output of: openssl rand -base64 32&amp;gt;&amp;quot;&lt;/span&gt;&lt;/span&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="fu"&gt;}&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;And a page, &lt;code&gt;my-books.cmark&lt;/code&gt;, that shows a user their own rows:&lt;/p&gt;
+&lt;pre&gt;&lt;code&gt;=base:build-info.json
+{&amp;quot;layout&amp;quot;:&amp;quot;dynamic&amp;quot;,&amp;quot;publicationStatus&amp;quot;:&amp;quot;Public&amp;quot;,&amp;quot;route&amp;quot;:&amp;quot;/my/books&amp;quot;,&amp;quot;auth&amp;quot;:&amp;quot;required&amp;quot;}
+
+=base:dataset.sql mine
+SELECT title FROM books WHERE owner = :user_id ORDER BY title
+
+=base:main-content.tramaj-doc
+.div(
+  .p(&amp;quot;Signed in as &amp;quot;, $ctx.request.user),
+  .ul(map($ctx.datasets.mine, (b) =&amp;gt; .li($b.title))))
+&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;After a restart, &lt;code&gt;/my/books&lt;/code&gt; answers &lt;code&gt;401&lt;/code&gt; and the browser asks for a name and
+a password (HTTP Basic). With curl:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;$ curl -u alice http://localhost:7655/my/books&lt;/code&gt;&lt;/p&gt;
+&lt;h3 id="how-passwords-and-sessions-work"&gt;How passwords and sessions work&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;kitchen-sink.json&lt;/code&gt; holds salted PBKDF2-HMAC-SHA256 hashes (210000
+iterations), not passwords.
+&lt;/li&gt;
+&lt;li&gt;A successful sign-in sets a &lt;code&gt;ks_session&lt;/code&gt; cookie, valid for 24 hours, so that
+the password is not checked on every request. It holds the user name and an
+expiry date, readable by whoever has the cookie, and a signature made with
+&lt;code&gt;cookieSecret&lt;/code&gt;. A cookie or an &lt;code&gt;Authorization&lt;/code&gt; header that is malformed counts
+as none. The cookie is &lt;code&gt;HttpOnly&lt;/code&gt; and &lt;code&gt;SameSite=Strict&lt;/code&gt;, and &lt;code&gt;Secure&lt;/code&gt; when
+Kitchen-Sink itself received the request over TLS.
+&lt;/li&gt;
+&lt;li&gt;Whoever knows &lt;code&gt;cookieSecret&lt;/code&gt; can sign in as anybody. &lt;code&gt;serve --dynamic&lt;/code&gt; refuses
+to start when it is empty, shorter than 16 characters, or a &lt;code&gt;&amp;lt;placeholder&amp;gt;&lt;/code&gt;;
+nothing else checks its strength. Use a long random value, and a different one
+for each site.
+&lt;/li&gt;
+&lt;li&gt;A user name can hold any character but &lt;code&gt;:&lt;/code&gt;, which HTTP Basic reserves.
+&lt;/li&gt;
+&lt;li&gt;The answers of a protected page carry &lt;code&gt;Cache-Control: no-store&lt;/code&gt;, so that no
+proxy or CDN keeps one user’s page for the next.
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;kitchen-sink.json&lt;/code&gt; now holds secrets. Do not commit it to a public
+repository, and keep it readable by the daemon only. A file of that name is
+never published, nor is the file given with &lt;code&gt;--ksFile&lt;/code&gt;, nor any other &lt;code&gt;.json&lt;/code&gt;
+file with a &lt;code&gt;cookieSecret&lt;/code&gt; in an &lt;code&gt;auth&lt;/code&gt; object (a warning names it). Files with
+another extension, such as a &lt;code&gt;.txt&lt;/code&gt; copy, are published: the safest place for
+a configuration with another name is still &lt;strong&gt;outside&lt;/strong&gt; &lt;code&gt;--srcDir&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id="what-sign-in-does-and-does-not-protect"&gt;What sign-in does and does not protect&lt;/h2&gt;
+&lt;p&gt;&lt;code&gt;&amp;quot;auth&amp;quot;:&amp;quot;required&amp;quot;&lt;/code&gt; protects one page: its queries and its template do not run
+without a valid user, and nothing else of its source file is published, with or
+without &lt;code&gt;--dynamic&lt;/code&gt;, by &lt;code&gt;serve&lt;/code&gt;, &lt;code&gt;produce&lt;/code&gt; and &lt;code&gt;multisite&lt;/code&gt; alike. Its datasets
+are not under &lt;code&gt;/raw/data/&lt;/code&gt;, its generators do not run, and the page is absent
+from &lt;code&gt;/json/&lt;/code&gt;, &lt;code&gt;/text/&lt;/code&gt;, the topic and hashtag listings, the feeds and the site
+graph.&lt;/p&gt;
+&lt;p&gt;Every version before 0.5.0.0 did publish the datasets of such a page, the output
+of its generators, and its title and summary: upgrade. Files already written by
+&lt;code&gt;produce&lt;/code&gt; stay where they are: delete them from the output directory and from
+the web server, and consider what they held as public.&lt;/p&gt;
+&lt;p&gt;It does not protect:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The rest of the site.&lt;/strong&gt; Static pages, images, the &lt;code&gt;/api&lt;/code&gt; proxy, &lt;code&gt;/status&lt;/code&gt;,
+&lt;code&gt;/metrics&lt;/code&gt; and, in &lt;code&gt;DEV&lt;/code&gt; mode, the &lt;code&gt;/dev&lt;/code&gt; routes stay public, and so does
+every dynamic page without the key, datasets included: a &lt;code&gt;.json&lt;/code&gt; or &lt;code&gt;.csv&lt;/code&gt;
+dataset of a public dynamic page is under &lt;code&gt;/raw/data/&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Other files.&lt;/strong&gt; An image, a &lt;code&gt;.csv&lt;/code&gt; file or anything else next to the page in
+the source directory is published as usual, even when only a protected page
+links to it.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The password on its way.&lt;/strong&gt; HTTP Basic sends it as is: use HTTPS
+(&lt;code&gt;--tlsCertFile&lt;/code&gt; and &lt;code&gt;--tlsKeyFile&lt;/code&gt;, or &lt;a href="/features.html#automatic-https-acme"&gt;ACME&lt;/a&gt;).
+Behind a proxy that terminates TLS, the cookie is not marked &lt;code&gt;Secure&lt;/code&gt;.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Against guessing.&lt;/strong&gt; Attempts are neither limited nor delayed, and each one
+for an existing user costs the daemon a hash computation.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One user’s rows from another.&lt;/strong&gt; There are no roles: every listed user can
+open every protected page. Filter with &lt;code&gt;:user_id&lt;/code&gt; in the SQL.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;There is no sign-out: a cookie works until it expires, also after the password
+is changed. Removing a user from &lt;code&gt;kitchen-sink.json&lt;/code&gt; ends their sessions once
+the daemon is restarted. To end every session, change &lt;code&gt;cookieSecret&lt;/code&gt; and restart
+the daemon.&lt;/p&gt;
+&lt;h2 id="with-forward-authentication"&gt;With forward authentication&lt;/h2&gt;
+&lt;p&gt;&lt;a href="/forward-auth.html"&gt;Forward authentication&lt;/a&gt; is a separate mechanism, and the
+better choice to protect a whole site, or to get single sign-on, sign-out and
+several factors: those live in the service you choose.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;&amp;quot;auth&amp;quot;:&amp;quot;required&amp;quot;&lt;/code&gt; protects the pages that ask for it, for the users listed
+in &lt;code&gt;kitchen-sink.json&lt;/code&gt;, with &lt;code&gt;serve --dynamic&lt;/code&gt; only.
+&lt;/li&gt;
+&lt;li&gt;Forward authentication protects everything but its exempt prefixes, for the
+users the external service knows, with &lt;code&gt;serve&lt;/code&gt; and &lt;code&gt;multisite&lt;/code&gt;.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;With both, the forward-auth check comes first, for dynamic pages as for the
+rest. The two do not share an identity: the headers copied from the auth
+service (&lt;code&gt;X-Forwarded-User&lt;/code&gt;, …) are not visible to dynamic pages, and do not
+set &lt;code&gt;$ctx.request.user&lt;/code&gt; or &lt;code&gt;:user_id&lt;/code&gt;.&lt;/p&gt;
+&lt;h2 id="known-limits"&gt;Known limits&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;GET&lt;/code&gt; only.&lt;/strong&gt; Other methods, &lt;code&gt;HEAD&lt;/code&gt; included, are not answered by dynamic
+pages (usually a &lt;code&gt;404&lt;/code&gt;). There are no forms, redirects or custom status codes.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;One datasource&lt;/strong&gt;, named &lt;code&gt;main&lt;/code&gt;, and only sqlite.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;No layout.&lt;/strong&gt; The template writes the whole page, and has no way to write a
+&lt;code&gt;&amp;lt;!DOCTYPE html&amp;gt;&lt;/code&gt;: browsers use their quirks mode.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Not listed.&lt;/strong&gt; A dynamic page has no address that always works: its route
+answers only with &lt;code&gt;serve --dynamic&lt;/code&gt;, and may have parameters. So no page of
+the site links to it by itself: it is absent from the index, the topic and
+hashtag listings, the glossary, the feeds, the sitemap, the documentation
+search and the site graph, with or without &lt;code&gt;--dynamic&lt;/code&gt;. Link to it from your
+other pages. Its &lt;code&gt;=base:topic.json&lt;/code&gt; and &lt;code&gt;=base:glossary.json&lt;/code&gt; sections are
+accepted and have no effect (before version 0.5.0.0, a topic made the feed of
+that topic fail, and &lt;code&gt;produce&lt;/code&gt; with it).
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;No auto-reload&lt;/strong&gt; in &lt;code&gt;DEV&lt;/code&gt; mode: the script is not added to the page. The
+sources are reloaded all the same.
+&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;No caching&lt;/strong&gt;: every request opens the database and runs all the queries of
+the page, one after the other, without a time limit.
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/dynamic-pages.html" rel="alternate"/><summary type="text">Render a page when it is requested, from the rows of a sqlite database, with `serve --dynamic`; and ask for a password before serving it.</summary></entry><entry><id>https://kitchensink-tech.github.io/podman-image.html</id><title type="text">A team site in a podman container</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;p&gt;The &lt;a href="https://github.com/kitchensink-tech/kitchensink/tree/main/deploy/podman"&gt;&lt;code&gt;deploy/podman/&lt;/code&gt;&lt;/a&gt;
 directory of the repository builds one image holding &lt;code&gt;kitchen-sink&lt;/code&gt;, a pinned
 &lt;a href="https://oauth2-proxy.github.io/oauth2-proxy/"&gt;oauth2-proxy&lt;/a&gt; release, &lt;code&gt;git&lt;/code&gt;
 and graphviz. The container is configured with environment variables and
@@ -754,8 +1040,9 @@ secret files only; at start it:&lt;/p&gt;
 authentication&lt;/a&gt; against oauth2-proxy (&lt;code&gt;/api/oauth2/&lt;/code&gt;
 exempt and proxied to it) and &lt;a href="/features.html#automatic-https-acme"&gt;ACME certificates&lt;/a&gt;;
 &lt;/li&gt;
-&lt;li&gt;watches both processes: when one exits, the container exits, and the
-service manager restarts it.
+&lt;li&gt;watches these processes (and the &lt;a href="#periodically"&gt;periodic pull&lt;/a&gt;, when it
+is on): when one exits, the container exits, and the service manager
+restarts it.
 &lt;/li&gt;
 &lt;/ol&gt;
 &lt;p&gt;It is the &lt;a href="/forward-auth.html#google-workspace-via-oauth2-proxy"&gt;Google Workspace recipe&lt;/a&gt;
@@ -1250,15 +1537,18 @@ virtual hosts, each with its own certificate (SNI), an &lt;code&gt;/api&lt;/code
 and the fallback for unknown hosts. It also runs both with ACME
 certificates (tls-alpn-01, and http-01 for &lt;code&gt;serve&lt;/code&gt;) stored by a previous run, against an ACME server
 that cannot be reached, which checks the HTTPS side of ACME but not an
-actual exchange with an ACME server. Last, it puts &lt;code&gt;serve&lt;/code&gt; and &lt;code&gt;multisite&lt;/code&gt;
+actual exchange with an ACME server. Then it puts &lt;code&gt;serve&lt;/code&gt; and &lt;code&gt;multisite&lt;/code&gt;
 behind a stub &lt;a href="/forward-auth.html"&gt;forward-auth&lt;/a&gt; service and checks the
 allowed, redirected and auth-down (503) cases, and the exempt paths (served
-without the auth call, at segment boundaries only). It needs &lt;code&gt;openssl&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;jq&lt;/code&gt; and &lt;code&gt;python3&lt;/code&gt;.
+without the auth call, at segment boundaries only), then checks the
+&lt;a href="/podman-image.html#on-every-push"&gt;refresh hook&lt;/a&gt; of &lt;code&gt;serve&lt;/code&gt; (bearer token
+and signed GitHub deliveries). It needs &lt;code&gt;openssl&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;jq&lt;/code&gt; and &lt;code&gt;python3&lt;/code&gt;.
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;bash scripts/podman-smoke-test.sh&lt;/code&gt; builds the &lt;a href="/podman-image.html"&gt;podman
 image&lt;/a&gt; (kitchen-sink + oauth2-proxy) and runs it on a
 scaffolded site committed to a local git repository, with and without
-oauth2-proxy (a made-up Google client: nothing leaves the machine). It needs
+oauth2-proxy (a made-up Google client: nothing talks to Google or to an ACME
+server), and with a periodic pull. It needs
 &lt;code&gt;podman&lt;/code&gt;, &lt;code&gt;git&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt; and &lt;code&gt;python3&lt;/code&gt;.
 &lt;/li&gt;
 &lt;/ul&gt;
@@ -1390,21 +1680,26 @@ signatures. Hence, let’s dive-in the &lt;code&gt;Layout&lt;/code&gt; type and 
 of today, the &lt;code&gt;Layout&lt;/code&gt; type is defined as follows:&lt;/p&gt;
 &lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="kw"&gt;data&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt; ext meta summary&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;=&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt;&lt;/span&gt;
-&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  {&lt;span class="ot"&gt; siteTargets ::&lt;/span&gt; &lt;span class="dt"&gt;OutputPrefix&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; meta &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; ext &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Target&lt;/span&gt; ext summary]&lt;/span&gt;
-&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt; ext]&lt;/span&gt;
-&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;It helps to squint a bit and ignore type-level parameters. Simplifying the
+&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  {&lt;span class="ot"&gt; siteTargets ::&lt;/span&gt; &lt;span class="dt"&gt;ExecRoot&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="dt"&gt;OutputPrefix&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; meta &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; ext &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Target&lt;/span&gt; ext summary]&lt;/span&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; siteDiagnostics ::&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; ext &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Diagnostic&lt;/span&gt;]&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt; ext]&lt;/span&gt;
+&lt;span id="6"&gt;&lt;a href="#6" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;It helps to squint a bit and ignore type-level parameters. Simplifying the
 above, we could write Layout as:&lt;/p&gt;
 &lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="kw"&gt;data&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt;&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;=&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt;&lt;/span&gt;
 &lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  {&lt;span class="ot"&gt; siteTargets ::&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Target&lt;/span&gt;]&lt;/span&gt;
-&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt;]&lt;/span&gt;
-&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;In short, a &lt;code&gt;Layout&lt;/code&gt; has two main purposes:&lt;/p&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; siteDiagnostics ::&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Diagnostic&lt;/span&gt;]&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt;]&lt;/span&gt;
+&lt;span id="6"&gt;&lt;a href="#6" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;In short, a &lt;code&gt;Layout&lt;/code&gt; has two main purposes:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;provide a &lt;code&gt;siteTargets&lt;/code&gt; that turns a &lt;code&gt;Site&lt;/code&gt; into a list of &lt;code&gt;Target&lt;/code&gt;
 &lt;/li&gt;
 &lt;li&gt;provide a &lt;code&gt;extraSectiontypes&lt;/code&gt; which is a list of Sections KitchenSink should learn how to parse
 &lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;The third field, &lt;code&gt;siteDiagnostics&lt;/code&gt;, lists the problems found in the sources that
+&lt;code&gt;siteTargets&lt;/code&gt; works around (e.g., an unknown article layout), for the engine to
+report when it loads the site.&lt;/p&gt;
 &lt;p&gt;The type parameters &lt;code&gt;ext&lt;/code&gt;, &lt;code&gt;summary&lt;/code&gt;, &lt;code&gt;meta&lt;/code&gt; and so on and so forth are
 required to let the Haskell compiler ensure that everything is consistent
 (e.g., you can only build Targets in &lt;code&gt;siteTargets&lt;/code&gt; for an extension if the
@@ -1427,25 +1722,31 @@ rendering some HTML, copying some file, or executing a command).  Finally, the
 &lt;p&gt;In short, a Target contains enough information &lt;strong&gt;to locate, describe, and build&lt;/strong&gt;
 some document piece of your website.&lt;/p&gt;
 &lt;p&gt;Let’s now open KitchenSink’s default &lt;code&gt;siteTargets&lt;/code&gt; function at a first-level of details:&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;siteTargets :: OutputPrefix -&amp;gt; MetaData -&amp;gt; Site -&amp;gt; [Target]
-siteTargets prefix extra site = allTargets
+&lt;pre&gt;&lt;code&gt;siteTargets :: ExecRoot -&amp;gt; OutputPrefix -&amp;gt; MetaData -&amp;gt; Site -&amp;gt; [Target]
+siteTargets execRoot prefix extra site = allTargets
   where
+    urlPrefix = extra.pathPrefix
     allTargets = mconcat
       [ embeddedGeneratorTargets
       , embeddedDataTargets
       , fmap fst articleTargets
-      , imageTargets prefix site
-      , dotimageTargets prefix site
-      , videoTargets prefix site
-      , rawTargets prefix site
-      , documentTargets prefix site
-      , cssTargets prefix site
-      , jsTargets prefix site
-      , htmlTargets prefix site
+      , imageTargets urlPrefix prefix site
+      , dotimageTargets urlPrefix prefix site
+      , videoTargets urlPrefix prefix site
+      , audioTargets urlPrefix prefix site
+      , rawTargets urlPrefix prefix site
+      , documentTargets urlPrefix prefix site
+      , cssTargets urlPrefix prefix site
+      , webfontTargets urlPrefix prefix site
+      , jsTargets urlPrefix prefix site
+      , htmlTargets urlPrefix prefix site
       , topicIndexesTargets (lookupSpecialArticle SpecialArticles.Topics site)
       , topicAtomTargets (lookupSpecialArticle SpecialArticles.Topics site)
+      , hashtagIndexesTargets (lookupSpecialArticle SpecialArticles.HashTagListings site)
+      , hashtagAtomTargets (lookupSpecialArticle SpecialArticles.Topics site)
       , glossaryTargets (lookupSpecialArticleSource SpecialArticles.Glossary site)
       , jsonDataTargets
+      , textDataTargets
       , seoTargets
       ]
 &lt;/code&gt;&lt;/pre&gt;
@@ -1575,7 +1876,7 @@ articles. Enters the &lt;code&gt;kitchen-sink.json&lt;/code&gt; configuration fi
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;twitterLogin&lt;/code&gt; (optional): the Twitter handle for the website, which may differ from the Twitter handle of individual authors
 &lt;/li&gt;
-&lt;li&gt;&lt;code&gt;api&lt;/code&gt; (required,experimental): asks kitchen-sink, &lt;strong&gt;when run in DEV mode&lt;/strong&gt;, to proxy &lt;code&gt;/api&lt;/code&gt;-prefixed requests to an &lt;code&gt;[host,port]&lt;/code&gt; destination
+&lt;li&gt;&lt;code&gt;api&lt;/code&gt; (required,experimental): asks kitchen-sink, &lt;strong&gt;when run as a server&lt;/strong&gt; (&lt;code&gt;serve&lt;/code&gt;, in DEV and SERVE modes alike), to proxy &lt;code&gt;/api&lt;/code&gt;-prefixed requests to an &lt;code&gt;[host,port]&lt;/code&gt; destination
 &lt;ul&gt;
 &lt;li&gt;the proper type is an Aeson-encoded Haskell datatype (i.e., using a level of JSON-object containing &lt;code&gt;tag&lt;/code&gt; and &lt;code&gt;contents&lt;/code&gt; keys)
 &lt;/li&gt;
@@ -1593,13 +1894,17 @@ articles. Enters the &lt;code&gt;kitchen-sink.json&lt;/code&gt; configuration fi
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;linkedSites&lt;/code&gt; (optional, experimental): a series of json objects containing a listing of the external sites you consider especially important (and they show up on the site-graph for instance):
 &lt;ul&gt;
-&lt;li&gt;a &lt;code&gt;baseUrl&lt;/code&gt; string
+&lt;li&gt;a &lt;code&gt;baseURL&lt;/code&gt; string
 &lt;/li&gt;
 &lt;li&gt;a &lt;code&gt;siteTitle&lt;/code&gt; string
 &lt;/li&gt;
 &lt;li&gt;a &lt;code&gt;siteType&lt;/code&gt; string
 &lt;/li&gt;
 &lt;/ul&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;datasources&lt;/code&gt; (optional, experimental): the databases of &lt;a href="/dynamic-pages.html"&gt;dynamic pages&lt;/a&gt;, e.g. &lt;code&gt;{&amp;quot;main&amp;quot;: {&amp;quot;sqlite&amp;quot;: &amp;quot;library.db&amp;quot;}}&lt;/code&gt;. Only the entry named &lt;code&gt;main&lt;/code&gt; is used, and only by &lt;code&gt;serve --dynamic&lt;/code&gt;
+&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;auth&lt;/code&gt; (optional, experimental): the users who can open the dynamic pages that ask for a &lt;a href="/dynamic-pages.html#sign-in"&gt;sign-in&lt;/a&gt;, and the secret that signs their sessions: &lt;code&gt;{&amp;quot;provider&amp;quot;: {&amp;quot;users&amp;quot;: [{&amp;quot;username&amp;quot;: &amp;quot;alice&amp;quot;, &amp;quot;passwordHash&amp;quot;: &amp;quot;...&amp;quot;}]}, &amp;quot;cookieSecret&amp;quot;: &amp;quot;...&amp;quot;}&lt;/code&gt;. The hashes come from &lt;code&gt;kitchen-sink hashpassword&lt;/code&gt;. With this key the file holds secrets: do not publish it
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;An example of kitchen-sink.json&lt;/p&gt;
@@ -1620,7 +1925,8 @@ terminal instead.&lt;/p&gt;
 &lt;h2 id="specifying-a-special-location"&gt;specifying a special-location&lt;/h2&gt;
 &lt;p&gt;The normal mode for KitchenSink is to locate &lt;code&gt;kitchen-sink.json&lt;/code&gt; in your site source directory.
 Thus, if your &lt;code&gt;--srcDir&lt;/code&gt; parameter is &lt;code&gt;foobar&lt;/code&gt;, KitchenSink will look for &lt;code&gt;foobar/kitchen-sink.json&lt;/code&gt;.&lt;/p&gt;
-&lt;p&gt;You can override where to locate this special file with the &lt;code&gt;--ksFile&lt;/code&gt; command line argument.&lt;/p&gt;
+&lt;p&gt;You can override where to locate this special file with the &lt;code&gt;--ksFile&lt;/code&gt; command line argument.
+Like &lt;code&gt;kitchen-sink.json&lt;/code&gt;, the file you give is not published with the site when it is in the source directory.&lt;/p&gt;
 &lt;/section&gt;&lt;/div&gt;</content><link href="https://kitchensink-tech.github.io/kitchen-sink-dot-json.html" rel="alternate"/><summary type="text">The `kitchen-sink.json` file is simpble but quite important as it configures things like the URL of your blog.</summary></entry><entry><id>https://kitchensink-tech.github.io/corporate-layout.html</id><title type="text">Acme Cloud</title><updated>1970-01-01T00:00:00Z</updated><author><name>Lucas DiCioccio</name></author><content type="html">&lt;div class="main-article"&gt;&lt;section class="main-section"&gt;&lt;div class="hero"&gt;&lt;h1&gt;Acme Cloud&lt;/h1&gt;&lt;p class="hero-subtitle"&gt;Track team spend in real time, without the spreadsheet gymnastics. Set up in an afternoon, keep everyone honest for years.&lt;/p&gt;&lt;div class="hero-actions"&gt;&lt;a class="button" href="#pricing"&gt;See pricing&lt;/a&gt;&lt;a class="button secondary" href="#contact"&gt;Talk to sales&lt;/a&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;/section&gt;&lt;section class="main-section"&gt;&lt;h2&gt;Why teams switch to Acme Cloud&lt;/h2&gt;&lt;div class="feature-grid"&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Live budgets&lt;/h3&gt;&lt;p&gt;Every team sees its own bucket update as spend happens, not at month-end reconciliation.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Delegated keys&lt;/h3&gt;&lt;p&gt;Hand a scoped key to a sub-team or a robot; reclaim what it does not use.&lt;/p&gt;&lt;/div&gt;&lt;div class="feature-card"&gt;&lt;h3&gt;Audit trail&lt;/h3&gt;&lt;p&gt;Every consumption and replenishment is timestamped and attributable, no export required.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;/section&gt;&lt;section class="main-section"&gt;&lt;table class="pricing-table"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th class="pricing-feature-header"&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Starter&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$0&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Team&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;$29/mo&lt;/div&gt;&lt;/th&gt;&lt;th class="pricing-plan-header"&gt;&lt;div class="pricing-plan-name"&gt;Scale&lt;/div&gt;&lt;div class="pricing-plan-price"&gt;Talk to us&lt;/div&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Buckets&lt;/td&gt;&lt;td class="pricing-value"&gt;3&lt;/td&gt;&lt;td class="pricing-value"&gt;25&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Delegated keys&lt;/td&gt;&lt;td class="pricing-value"&gt;1&lt;/td&gt;&lt;td class="pricing-value"&gt;20&lt;/td&gt;&lt;td class="pricing-value"&gt;Unlimited&lt;/td&gt;&lt;/tr&gt;&lt;tr&gt;&lt;td class="pricing-feature-name"&gt;Support&lt;/td&gt;&lt;td class="pricing-value"&gt;Community&lt;/td&gt;&lt;td class="pricing-value"&gt;Priority&lt;/td&gt;&lt;td class="pricing-value"&gt;Dedicated&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;&lt;/table&gt;
@@ -1862,10 +2168,12 @@ certificate (Kitchen-Sink orders one certificate per name).
 &lt;p&gt;When the ACME server refuses a challenge, the log only says that it could not
 validate it, without the server’s reason.&lt;/p&gt;
 &lt;h5 id="versions-needed"&gt;versions needed&lt;/h5&gt;
-&lt;p&gt;Use kitchen-sink 0.4.0.0 or later, for both challenges:&lt;/p&gt;
+&lt;p&gt;Use kitchen-sink 0.5.0.0 or later, for both challenges:&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;$ cabal update &amp;amp;&amp;amp; cabal install kitchen-sink&lt;/code&gt;&lt;/p&gt;
-&lt;p&gt;It is the first release with HTTP-01 (&lt;code&gt;--acmeChallenge&lt;/code&gt;), and it only accepts
-library versions that can get a certificate:&lt;/p&gt;
+&lt;p&gt;Certificates work the same with 0.4.0.0, the first release with HTTP-01
+(&lt;code&gt;--acmeChallenge&lt;/code&gt;), but it publishes data of the
+&lt;a href="/dynamic-pages.html#what-sign-in-does-and-does-not-protect"&gt;pages that require a sign-in&lt;/a&gt;.
+Both releases only accept library versions that can get a certificate:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;acme-not-a-joke 0.3 or later: with 0.2.0.0, an order on Let’s Encrypt’s
 staging server failed with &lt;code&gt;could not read authorization&lt;/code&gt;;
@@ -1949,6 +2257,12 @@ so that the auth service’s own sign-in and callback routes can be proxied on
 the protected host. This feature is experimental: see &lt;a href="/forward-auth.html"&gt;forward
 authentication&lt;/a&gt; for the details, a multisite example, a
 Google Workspace recipe with oauth2-proxy, and its known limits.&lt;/p&gt;
+&lt;h4 id="experimental-dynamic-pages"&gt;[experimental] dynamic pages&lt;/h4&gt;
+&lt;p&gt;With &lt;code&gt;--dynamic&lt;/code&gt;, &lt;code&gt;serve&lt;/code&gt; also answers pages computed for each request: a route
+such as &lt;code&gt;/books/:id&lt;/code&gt;, SQL queries on a read-only sqlite database, and a tramaj
+template for their rows. Such a page can ask for a user name and a password. See
+&lt;a href="/dynamic-pages.html"&gt;dynamic pages&lt;/a&gt; for an example, how sign-in works and its
+limits.&lt;/p&gt;
 &lt;h4 id="auto-reload"&gt;auto-reload&lt;/h4&gt;
 &lt;p&gt;The executable server has a special API route with a mechanism to wait for changes
 of source files on the file-system.  We also bundle a &lt;a href="/js/autoreload.js"&gt;small JavaScript&lt;/a&gt; that
@@ -1959,7 +2273,7 @@ injected in the layout only in dev-server mode. This setup allows to auto-reload
   &lt;source src="/videos/auto-reload-002-liveedit.mp4" type="video/mp4"&gt;
 &lt;/video&gt;
 &lt;p&gt;To use the dev-server mode, use &lt;code&gt;--servMode DEV&lt;/code&gt;. That is, the full-command to run with the default executable is:&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --port 7655&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --httpPort 7655&lt;/code&gt;&lt;/p&gt;
 &lt;h4 id="api-proxy-mode"&gt;API-proxy mode&lt;/h4&gt;
 &lt;p&gt;KitchenSink, when acting as a server, will proxy calls on the &lt;code&gt;/api&lt;/code&gt; route to a
 web backend of your choice (configured in
@@ -1971,8 +2285,7 @@ however). The only requirement (as of now) is that the proxified API uses the
 &lt;code&gt;/api&lt;/code&gt; route prefix.&lt;/p&gt;
 &lt;p&gt;When acting as a “multi-site” server, KitchenSink will furthermore allow you to
 tune the default (30seconds) proxying timeout with the
-&lt;code&gt;--proxy-timeout-microsecs &amp;lt;delay-in-microseconds&amp;gt;&lt;/code&gt; command line argument. The
-default timeout is 30 seconds.&lt;/p&gt;
+&lt;code&gt;--proxyingTimeout &amp;lt;delay-in-microseconds&amp;gt;&lt;/code&gt; command line argument.&lt;/p&gt;
 &lt;h4 id="its-just-a-webserver-library"&gt;it’s just a webserver library&lt;/h4&gt;
 &lt;p&gt;I’ve not really explored this avenue, but it should be possible to incorporate
 the webserver logic in most Haskell web-applications (e.g., your
@@ -2332,9 +2645,9 @@ than a conventional &lt;code&gt;content/&lt;/code&gt; + &lt;code&gt;layouts/&lt;
 &lt;p&gt;Most static-site generators run their templates once, at build time, to
 produce static HTML. Kitchen-Sink’s &lt;a href="/sections-templating.html"&gt;&lt;code&gt;tramaj&lt;/code&gt; sections&lt;/a&gt;
 can do the same, but in &lt;code&gt;serve&lt;/code&gt; mode the same engine can also evaluate
-&lt;strong&gt;per request&lt;/strong&gt;: opt-in with &lt;code&gt;--dynamic&lt;/code&gt;, a route can query a SQL datasource
-declared in &lt;code&gt;kitchen-sink.json&lt;/code&gt; and render a page from the result, in the
-spirit of &lt;a href="https://sql-page.com/"&gt;SQLPage&lt;/a&gt;. You can also &lt;a href="https://lucasdicioccio.github.io/tramaj/playground.html"&gt;try tramaj directly
+&lt;strong&gt;per request&lt;/strong&gt;: opt-in with &lt;code&gt;--dynamic&lt;/code&gt;, a &lt;a href="/dynamic-pages.html"&gt;dynamic
+page&lt;/a&gt; can query a SQL datasource declared in
+&lt;code&gt;kitchen-sink.json&lt;/code&gt; and render a page from the result, in the spirit of &lt;a href="https://sql-page.com/"&gt;SQLPage&lt;/a&gt;. You can also &lt;a href="https://lucasdicioccio.github.io/tramaj/playground.html"&gt;try tramaj directly
 in your browser&lt;/a&gt; without installing anything.&lt;/p&gt;
 &lt;h4 id="the-dev-server-doubles-as-a-small-api-gateway"&gt;the dev server doubles as a small API gateway&lt;/h4&gt;
 &lt;p&gt;&lt;code&gt;kitchen-sink serve&lt;/code&gt; is not only a preview server: it can proxy an &lt;code&gt;/api&lt;/code&gt;
@@ -2509,7 +2822,7 @@ the check off), and so are prefixes with empty, &lt;code&gt;.&lt;/code&gt; or &l
 &lt;/li&gt;
 &lt;/ul&gt;
 &lt;h2 id="with-serve"&gt;With serve&lt;/h2&gt;
-&lt;p&gt;Two flags of the &lt;code&gt;serve&lt;/code&gt; command turn the check on:&lt;/p&gt;
+&lt;p&gt;Three flags of the &lt;code&gt;serve&lt;/code&gt; command set the check up:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;code&gt;--forwardAuthUrl &amp;lt;url&amp;gt;&lt;/code&gt;: the auth service, checked before every request.
 &lt;/li&gt;
@@ -2524,7 +2837,10 @@ needs &lt;code&gt;--forwardAuthUrl&lt;/code&gt;.
 &lt;p&gt;&lt;code&gt;$ kitchen-sink serve --srcDir website-src --servMode SERVE --httpPort 7655 --forwardAuthUrl http://127.0.0.1:4180/oauth2/auth --forwardAuthHeader X-Forwarded-User&lt;/code&gt;&lt;/p&gt;
 &lt;p&gt;The check wraps everything the daemon answers (except exempt paths), in
 &lt;code&gt;SERVE&lt;/code&gt; and &lt;code&gt;DEV&lt;/code&gt; modes alike, over HTTP and HTTPS: the pages, the &lt;code&gt;/api&lt;/code&gt; proxy, the &lt;code&gt;/dev&lt;/code&gt; routes,
-and the &lt;code&gt;/status&lt;/code&gt; and &lt;code&gt;/metrics&lt;/code&gt; routes. The timeout is not settable from the
+and the &lt;code&gt;/status&lt;/code&gt; and &lt;code&gt;/metrics&lt;/code&gt; routes. Two things are answered before the
+check: the &lt;a href="/podman-image.html#on-every-push"&gt;refresh hook&lt;/a&gt;, which has its own
+secrets, and the &lt;a href="/features.html#automatic-https-acme"&gt;ACME&lt;/a&gt; server’s HTTP-01
+challenge requests (with &lt;code&gt;multisite&lt;/code&gt; too). The timeout is not settable from the
 command line: it is 10 seconds.&lt;/p&gt;
 &lt;h2 id="with-multisite"&gt;With multisite&lt;/h2&gt;
 &lt;p&gt;Each site of a &lt;a href="/features.html#server-mode"&gt;multisite&lt;/a&gt; JSON configuration can

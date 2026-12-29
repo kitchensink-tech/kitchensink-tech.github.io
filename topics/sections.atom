@@ -514,7 +514,8 @@ left out of the sitemap, the feeds and the article listings), and
 &lt;code&gt;chromeless-article&lt;/code&gt; for &lt;a href="/chromeless-article-layout.html"&gt;articles on a site that brings its own
 chrome&lt;/a&gt; (the bare body of &lt;code&gt;listing&lt;/code&gt;, without
 navigation, search box or footer, but with an article’s metadata: OpenGraph
-type &lt;code&gt;article&lt;/code&gt; and a JSON-LD &lt;code&gt;BlogPosting&lt;/code&gt;). Overall, except for index,
+type &lt;code&gt;article&lt;/code&gt; and a JSON-LD &lt;code&gt;BlogPosting&lt;/code&gt;), and &lt;code&gt;dynamic&lt;/code&gt; for &lt;a href="/dynamic-pages.html"&gt;pages computed
+at each request&lt;/a&gt; by &lt;code&gt;serve --dynamic&lt;/code&gt;. Overall, except for index,
 topics, documentation, corporate and chromeless-article, the layout of content does not
 change significantly besides the HTML-nesting (which then allows you to modify
 CSS or hijack DOM elements for single-page apps).&lt;/p&gt;

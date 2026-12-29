@@ -72,7 +72,7 @@ bash scaffolding/sourcedir.sh site-source
 **start the live-edit server**
 
 ```console
-kitchen-sink serve --srcDir site-source/ --outDir www/ --servMode DEV --port 7655
+kitchen-sink serve --srcDir site-source/ --outDir www/ --servMode DEV --httpPort 7655
 ```
 
 Then navigate to `http://localhost:7655/` you'll notice there are a few things to tune.  Things like the page title must be changed in the [`kitchen-sink.json`](/kitchen-sink-dot-json ) file (note: as of today when you edit this file, you need to restart the server for all parameters to be taken into account).
@@ -85,9 +85,7 @@ In your editor then you can add or edit new `.cmark` files, try adding some "hel
 
 Before producing some HTML contents to upload, you should modify the [`kitchen-sink.json`](/kitchen-sink-dot-json ) file to give some title to your website and prepare tell the URL that will host your website once it is uploaded.
 
-You either **run `produce` on the live preview** (note: as of today when you edit the `kitchen-sink.json` file, you need to restart the server for all parameters to be taken into account) while running KitchenSink in serve mode.
-
-**Alternatively** you separately run the following command:
+Then run the following command (the live-edit server can keep running):
 
 ```console
 kitchen-sink produce --srcDir site-source/ --outDir www/

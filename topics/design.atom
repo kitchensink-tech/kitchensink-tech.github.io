@@ -93,9 +93,9 @@ than a conventional &lt;code&gt;content/&lt;/code&gt; + &lt;code&gt;layouts/&lt;
 &lt;p&gt;Most static-site generators run their templates once, at build time, to
 produce static HTML. Kitchen-Sink’s &lt;a href="/sections-templating.html"&gt;&lt;code&gt;tramaj&lt;/code&gt; sections&lt;/a&gt;
 can do the same, but in &lt;code&gt;serve&lt;/code&gt; mode the same engine can also evaluate
-&lt;strong&gt;per request&lt;/strong&gt;: opt-in with &lt;code&gt;--dynamic&lt;/code&gt;, a route can query a SQL datasource
-declared in &lt;code&gt;kitchen-sink.json&lt;/code&gt; and render a page from the result, in the
-spirit of &lt;a href="https://sql-page.com/"&gt;SQLPage&lt;/a&gt;. You can also &lt;a href="https://lucasdicioccio.github.io/tramaj/playground.html"&gt;try tramaj directly
+&lt;strong&gt;per request&lt;/strong&gt;: opt-in with &lt;code&gt;--dynamic&lt;/code&gt;, a &lt;a href="/dynamic-pages.html"&gt;dynamic
+page&lt;/a&gt; can query a SQL datasource declared in
+&lt;code&gt;kitchen-sink.json&lt;/code&gt; and render a page from the result, in the spirit of &lt;a href="https://sql-page.com/"&gt;SQLPage&lt;/a&gt;. You can also &lt;a href="https://lucasdicioccio.github.io/tramaj/playground.html"&gt;try tramaj directly
 in your browser&lt;/a&gt; without installing anything.&lt;/p&gt;
 &lt;h4 id="the-dev-server-doubles-as-a-small-api-gateway"&gt;the dev server doubles as a small API gateway&lt;/h4&gt;
 &lt;p&gt;&lt;code&gt;kitchen-sink serve&lt;/code&gt; is not only a preview server: it can proxy an &lt;code&gt;/api&lt;/code&gt;

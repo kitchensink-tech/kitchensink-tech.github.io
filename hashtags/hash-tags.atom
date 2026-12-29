@@ -152,10 +152,12 @@ certificate (Kitchen-Sink orders one certificate per name).
 &lt;p&gt;When the ACME server refuses a challenge, the log only says that it could not
 validate it, without the server’s reason.&lt;/p&gt;
 &lt;h5 id="versions-needed"&gt;versions needed&lt;/h5&gt;
-&lt;p&gt;Use kitchen-sink 0.4.0.0 or later, for both challenges:&lt;/p&gt;
+&lt;p&gt;Use kitchen-sink 0.5.0.0 or later, for both challenges:&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;$ cabal update &amp;amp;&amp;amp; cabal install kitchen-sink&lt;/code&gt;&lt;/p&gt;
-&lt;p&gt;It is the first release with HTTP-01 (&lt;code&gt;--acmeChallenge&lt;/code&gt;), and it only accepts
-library versions that can get a certificate:&lt;/p&gt;
+&lt;p&gt;Certificates work the same with 0.4.0.0, the first release with HTTP-01
+(&lt;code&gt;--acmeChallenge&lt;/code&gt;), but it publishes data of the
+&lt;a href="/dynamic-pages.html#what-sign-in-does-and-does-not-protect"&gt;pages that require a sign-in&lt;/a&gt;.
+Both releases only accept library versions that can get a certificate:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;acme-not-a-joke 0.3 or later: with 0.2.0.0, an order on Let’s Encrypt’s
 staging server failed with &lt;code&gt;could not read authorization&lt;/code&gt;;
@@ -239,6 +241,12 @@ so that the auth service’s own sign-in and callback routes can be proxied on
 the protected host. This feature is experimental: see &lt;a href="/forward-auth.html"&gt;forward
 authentication&lt;/a&gt; for the details, a multisite example, a
 Google Workspace recipe with oauth2-proxy, and its known limits.&lt;/p&gt;
+&lt;h4 id="experimental-dynamic-pages"&gt;[experimental] dynamic pages&lt;/h4&gt;
+&lt;p&gt;With &lt;code&gt;--dynamic&lt;/code&gt;, &lt;code&gt;serve&lt;/code&gt; also answers pages computed for each request: a route
+such as &lt;code&gt;/books/:id&lt;/code&gt;, SQL queries on a read-only sqlite database, and a tramaj
+template for their rows. Such a page can ask for a user name and a password. See
+&lt;a href="/dynamic-pages.html"&gt;dynamic pages&lt;/a&gt; for an example, how sign-in works and its
+limits.&lt;/p&gt;
 &lt;h4 id="auto-reload"&gt;auto-reload&lt;/h4&gt;
 &lt;p&gt;The executable server has a special API route with a mechanism to wait for changes
 of source files on the file-system.  We also bundle a &lt;a href="/js/autoreload.js"&gt;small JavaScript&lt;/a&gt; that
@@ -249,7 +257,7 @@ injected in the layout only in dev-server mode. This setup allows to auto-reload
   &lt;source src="/videos/auto-reload-002-liveedit.mp4" type="video/mp4"&gt;
 &lt;/video&gt;
 &lt;p&gt;To use the dev-server mode, use &lt;code&gt;--servMode DEV&lt;/code&gt;. That is, the full-command to run with the default executable is:&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --port 7655&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --httpPort 7655&lt;/code&gt;&lt;/p&gt;
 &lt;h4 id="api-proxy-mode"&gt;API-proxy mode&lt;/h4&gt;
 &lt;p&gt;KitchenSink, when acting as a server, will proxy calls on the &lt;code&gt;/api&lt;/code&gt; route to a
 web backend of your choice (configured in
@@ -261,8 +269,7 @@ however). The only requirement (as of now) is that the proxified API uses the
 &lt;code&gt;/api&lt;/code&gt; route prefix.&lt;/p&gt;
 &lt;p&gt;When acting as a “multi-site” server, KitchenSink will furthermore allow you to
 tune the default (30seconds) proxying timeout with the
-&lt;code&gt;--proxy-timeout-microsecs &amp;lt;delay-in-microseconds&amp;gt;&lt;/code&gt; command line argument. The
-default timeout is 30 seconds.&lt;/p&gt;
+&lt;code&gt;--proxyingTimeout &amp;lt;delay-in-microseconds&amp;gt;&lt;/code&gt; command line argument.&lt;/p&gt;
 &lt;h4 id="its-just-a-webserver-library"&gt;it’s just a webserver library&lt;/h4&gt;
 &lt;p&gt;I’ve not really explored this avenue, but it should be possible to incorporate
 the webserver logic in most Haskell web-applications (e.g., your

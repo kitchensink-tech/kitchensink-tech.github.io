@@ -1,0 +1,289 @@
+<!DOCTYPE HTML><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="robots" content="index, follow"><title>The Kitchen Sink Blog Generator - Dynamic pages (experimental)</title><link rel="icon" type="image/x-icon" href="/images/favicon.png"><link rel="canonical" href="https://kitchensink-tech.github.io/dynamic-pages.html"><link rel="alternate" type="application/atom+xml" title="Atom Feed" href="https://kitchensink-tech.github.io/atom.xml"><meta name="author" content="Lucas DiCioccio"><meta name="keywords" content="how-to, serving, sql, sqlite, authentication, tramaj"><meta name="description" content="Render a page when it is requested, from the rows of a sqlite database, with `serve --dynamic`; and ask for a password before serving it."><meta name="twitter:card" content="summary"><meta name="twitter:title" content="The Kitchen Sink Blog Generator - Dynamic pages (experimental)"><meta name="twitter:site" content="@lucasdicioccio"><meta name="twitter:creator" content="@lucasdicioccio"><meta property="twitter:description" content="Render a page when it is requested, from the rows of a sqlite database, with `serve --dynamic`; and ask for a password before serving it."><meta name="type" property="og:type" content="article"><meta name="title" property="og:title" content="The Kitchen Sink Blog Generator - Dynamic pages (experimental)"><meta property="og:site_name" content="The Kitchen Sink Blog Generator"><meta name="url" property="og:url" content="https://kitchensink-tech.github.io/dynamic-pages.html"><meta property="og:description" content="Render a page when it is requested, from the rows of a sqlite database, with `serve --dynamic`; and ask for a password before serving it."><meta name="ks:article_json" content="/json/dynamic-pages.cmark.json"><meta name="ks:article_text" content="/text/dynamic-pages.cmark.text"><script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"Lucas DiCioccio"},"description":"Render a page when it is requested, from the rows of a sqlite database, with `serve --dynamic`; and ask for a password before serving it.","headline":"Dynamic pages (experimental)","mainEntityOfPage":{"@id":"https://kitchensink-tech.github.io/dynamic-pages.html","@type":"WebPage"},"publisher":{"@type":"Organization","name":"The Kitchen Sink Blog Generator"}}</script><meta name="article:tag" content="how-to"><meta name="article:tag" content="serving"><meta name="article:tag" content="sql"><meta name="article:tag" content="sqlite"><meta name="article:tag" content="authentication"><meta name="article:tag" content="tramaj"><style>@import "/css/dev.css";@import "/css/colors.css";@import "/css/article.css";@import "/css/navigation.css";@import "/css/documentation.css";.experimental {  border-left: 4px solid darksalmon;  padding: 0.2em 1em;}</style></head><body><nav id="site-navigation" class="nav"><a href="/" class="home-link"><img src="/images/logo.png" alt>Home</a><div id="doc-search" data-index="/json/doc-search.json"><script type="text/javascript" src="/js/doc-search.js" async></script></div></nav><div class="main doc-layout"><nav class="doc-nav"><details class="doc-nav-menu" open><summary class="doc-nav-title">Documentation</summary><p class="doc-nav-group">Getting started</p><ul><li><a href="/getting-started.html">Getting started</a></li></ul><p class="doc-nav-group">Writing pages</p><ul><li><a href="/sections.html">The section-based format</a></li><li><a href="/sections-templating.html">Tramaj sections</a></li><li><a href="/other-formats.html">Other types of files</a></li><li><a href="/kitchen-sink-dot-json.html">The kitchen-sink-dot-json file</a></li></ul><p class="doc-nav-group">Layouts</p><ul><li><a href="/layouts.html">Layouts and extensions</a></li><li><a href="/corporate-components.html">Corporate components</a></li></ul><p class="doc-nav-group">The documentation layout</p><ul><li><a href="/documentation-layout.html">The documentation layout</a></li><li><a href="/documentation-ordering.html">Ordering documentation pages</a></li><li><a href="/documentation-navigation.html">Navigation and search</a></li></ul><p class="doc-nav-group">Serving</p><ul><li><a href="/forward-auth.html">Forward authentication (experimental)</a></li><li><a href="/podman-image.html">A team site in a podman container</a></li><li><a href="/dynamic-pages.html" class="doc-nav-current" aria-current="page">Dynamic pages (experimental)</a></li></ul><p class="doc-nav-group">Internals</p><ul><li><a href="/engine.html">Engine</a></li><li><a href="/development.html">Development</a></li></ul><p class="doc-nav-group">Sponsors</p><ul><li><a href="/sponsors.html">Sponsors</a></li></ul></details></nav><nav class="doc-toc"><p class="doc-toc-title">On this page</p><ul><li class="doc-toc-level-2"><a href="#a-first-dynamic-page">A first dynamic page</a></li><li class="doc-toc-level-2"><a href="#the-datasource">The datasource</a></li><li class="doc-toc-level-2"><a href="#build-info-of-a-dynamic-page">Build-info of a dynamic page</a></li><li class="doc-toc-level-2"><a href="#queries">Queries</a></li><li class="doc-toc-level-2"><a href="#the-template">The template</a></li><li class="doc-toc-level-2"><a href="#sign-in">Sign-in</a></li><li class="doc-toc-level-3"><a href="#how-passwords-and-sessions-work">How passwords and sessions work</a></li><li class="doc-toc-level-2"><a href="#what-sign-in-does-and-does-not-protect">What sign-in does and does not protect</a></li><li class="doc-toc-level-2"><a href="#with-forward-authentication">With forward authentication</a></li><li class="doc-toc-level-2"><a href="#known-limits">Known limits</a></li></ul></nav><article><header class="heading"><h1>Dynamic pages (experimental)</h1><p>By <a href="https://twitter.com/lucasdicioccio">@lucasdicioccio</a>, 1834 words, 8 code snippets, 5 links, 0images.</p><div class="topiclist"><div class="topic"><span class="topic-nav topic-prev-link"><a class="topic-nav-link" href="/podman-image.html">‹</a></span><a class="topic-link" href="/topics/how-to.html"><span class="topic-name">how-to</span><span class="topic-count">8/11</span></a><span class="topic-nav topic-next-link"><a class="topic-nav-link" href="/getting-started.html">›</a></span></div></div></header><div class="main-article"><section class="main-section"><div class="experimental">
+<p><strong>Experimental.</strong> Dynamic pages are a first cut: <code>GET</code> requests only, a single
+read-only sqlite database, no page layout, and a basic sign-in. Keys and
+behavior may still change. Read <a href="#what-sign-in-does-and-does-not-protect">what sign-in does and does not
+protect</a> and the <a href="#known-limits">known
+limits</a> before putting one on a public address, and report what
+is missing on <a href="https://github.com/kitchensink-tech/kitchensink/issues">GitHub</a>.</p>
+</div>
+<p>Every other page of a site is computed from its source files alone. A dynamic
+page also depends on the request: it has a <em>route</em> (such as <code>/books/:id</code>), runs
+SQL queries with the parameters of the request, and renders their rows with a
+<a href="/sections-templating.html"><code>tramaj-doc</code> section</a>. The idea comes from
+<a href="https://sql-page.com/">SQLPage</a>.</p>
+<p>Dynamic pages exist only in the <code>serve</code> command, and only with its <code>--dynamic</code>
+flag. Without the flag their routes are not served, <code>produce</code> does not render
+them, and <code>multisite</code> does not support them.</p>
+<h2 id="a-first-dynamic-page">A first dynamic page</h2>
+<p>Create a database, for instance with the <code>sqlite3</code> command line:</p>
+<pre><code class="language-console">$ sqlite3 library.db &lt;&lt;'SQL'
+CREATE TABLE books (id INTEGER PRIMARY KEY, title TEXT, author TEXT, price REAL, owner TEXT);
+INSERT INTO books (title, author, price, owner) VALUES
+  ('A Study in Scarlet', 'Arthur Conan Doyle', 7.5, 'alice'),
+  ('Emma', 'Jane Austen', 9.0, 'alice'),
+  ('Persuasion', 'Jane Austen', 8.0, 'bob');
+SQL
+</code></pre>
+<p>Declare it in <code>kitchen-sink.json</code>, under the name <code>main</code>:</p>
+<div class="code code--highlighted"><div class="sourceCode"><pre class="sourceCode"><code class="sourceCode"><span id="1"><a href="#1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;title&quot;</span><span class="fu">:</span> <span class="st">&quot;Example library&quot;</span></span>
+<span id="2"><a href="#2" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;publishURL&quot;</span><span class="fu">:</span> <span class="st">&quot;https://library.example.org&quot;</span></span>
+<span id="3"><a href="#3" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;api&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;tag&quot;</span><span class="fu">:</span> <span class="st">&quot;NoProxying&quot;</span><span class="fu">}</span></span>
+<span id="4"><a href="#4" aria-hidden="true" tabindex="-1"></a><span class="fu">,</span> <span class="dt">&quot;datasources&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;main&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;sqlite&quot;</span><span class="fu">:</span> <span class="st">&quot;library.db&quot;</span><span class="fu">}}</span></span>
+<span id="5"><a href="#5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></div><p>Write the page, <code>books.cmark</code>, in the source directory:</p>
+<pre><code>=base:build-info.json
+{&quot;layout&quot;:&quot;dynamic&quot;,&quot;publicationStatus&quot;:&quot;Public&quot;,&quot;route&quot;:&quot;/books&quot;}
+
+=base:dataset.sql books
+SELECT id, title, author
+FROM books
+WHERE :author IS NULL OR author = :author
+ORDER BY title
+
+=base:main-content.tramaj-doc
+.html(lang: &quot;en&quot;,
+  .head(
+    .meta(charset: &quot;utf-8&quot;),
+    .title(&quot;Books&quot;),
+    .link(rel: &quot;stylesheet&quot;, href: &quot;/css/article.css&quot;)),
+  .body(
+    .h1(&quot;Books&quot;),
+    .ul(map($ctx.datasets.books, (b) =&gt;
+      .li(.a(href: &quot;/books/`$b.id`&quot;, $b.title), &quot; by &quot;, $b.author)))))
+</code></pre>
+<p>And a second one, <code>book.cmark</code>, for a single book:</p>
+<pre><code>=base:build-info.json
+{&quot;layout&quot;:&quot;dynamic&quot;,&quot;publicationStatus&quot;:&quot;Public&quot;,&quot;route&quot;:&quot;/books/:id&quot;}
+
+=base:dataset.sql book
+SELECT title, price FROM books WHERE id = :id
+
+=base:main-content.tramaj-doc
+.div(map($ctx.datasets.book, (b) =&gt; .p($b.title, &quot; costs &quot;, $b.price)))
+</code></pre>
+<p>Then serve the site, from the directory that holds <code>library.db</code>:</p>
+<p><code>$ kitchen-sink serve --srcDir site-source --servMode SERVE --httpPort 7655 --dynamic</code></p>
+<p><code>/books</code> lists the three books, <code>/books?author=Jane%20Austen</code> two of them, and
+<code>/books/2</code> answers <code>&lt;div&gt;&lt;p&gt;Emma costs 9.0&lt;/p&gt;&lt;/div&gt;</code>.</p>
+<h2 id="the-datasource">The datasource</h2>
+<p><code>datasources</code> is an object whose entries look like <code>{&quot;sqlite&quot;: &quot;&lt;path&gt;&quot;}</code>.
+Every query goes to the entry named <code>main</code>; other entries are accepted but
+nothing uses them.</p>
+<ul>
+<li>A relative path is relative to the directory <code>kitchen-sink</code> is started from,
+not to <code>--srcDir</code>.
+</li>
+<li>The file is opened read-only, once per request. A query that writes fails.
+Something else has to create and fill the database.
+</li>
+<li>When another process is writing, a query waits up to 5 seconds for the lock.
+</li>
+<li>In <code>DEV</code> mode, changes to <code>.db</code>, <code>.sqlite</code> and <code>.sqlite3</code> files do not
+reload the site. The next request reads the new rows anyway.
+</li>
+</ul>
+<p><code>datasources</code> and <code>auth</code> are read once, when the daemon starts: restart it after
+changing them.</p>
+<h2 id="build-info-of-a-dynamic-page">Build-info of a dynamic page</h2>
+<ul>
+<li><code>layout</code>: <code>&quot;dynamic&quot;</code>. This is what keeps <code>produce</code> from rendering the page
+as a static one. Use it with <code>&quot;publicationStatus&quot;:&quot;Public&quot;</code> (the default):
+with another status, the layout is unknown and the default one applies.
+</li>
+<li><code>route</code>: the path of the page. This is what makes <code>serve --dynamic</code> answer
+it. Each segment is a literal or a <code>:name</code> parameter, which matches any one
+segment.
+</li>
+<li><code>rowCap</code> (optional, default <code>1000</code>): the most rows each query of the page
+returns. Further rows are dropped silently.
+</li>
+<li><code>blobs</code> (optional, default <code>&quot;base64&quot;</code>): how <code>BLOB</code> columns reach the
+template, as base64 text, or as <code>null</code> with <code>&quot;omit&quot;</code>.
+</li>
+<li><code>auth</code> (optional, default <code>&quot;public&quot;</code>): <code>&quot;required&quot;</code> asks for a
+<a href="#sign-in">sign-in</a>. Any other value, such as <code>&quot;Required&quot;</code>, is an error: the
+site does not load. So is <code>&quot;required&quot;</code> on a page without a <code>route</code>.
+</li>
+</ul>
+<p>A route matches on the exact number of segments: <code>/books/:id</code> answers
+<code>/books/2</code>, but neither <code>/books/2/</code> nor <code>/books/2/reviews</code>. Dynamic routes are
+tried before everything else the site serves, so one can hide a static page, an
+<code>/api</code> proxy or the <code>/status</code> route. When two routes match the same path, do not
+rely on which one wins. The <code>basePath</code> of the site is not added to routes.</p>
+<h2 id="queries">Queries</h2>
+<p>Each <code>=base:dataset.sql &lt;name&gt;</code> section holds one <code>SELECT</code> statement (anything
+after the first statement is ignored). Its rows are in
+<code>$ctx.datasets.&lt;name&gt;</code>, an array with one object per row, keyed by column name.</p>
+<p>A named parameter of the query (<code>:name</code>, <code>@name</code> or <code>$name</code>) takes its value
+from the route parameters first, then from the query string. Values are bound,
+never pasted into the SQL text, so a request cannot inject SQL. A name found in
+neither is <code>NULL</code>, which makes optional filters easy, as in <code>books.cmark</code>
+above.</p>
+<p>Values are always bound as text. Comparing with a column converts them as
+needed (<code>id = :id</code>), comparing with a computed value does not: write
+<code>count(*) &gt; CAST(:min AS INTEGER)</code>.</p>
+<p><code>:user_id</code> is the name of the signed-in user, and <code>NULL</code> for a visitor who is
+not signed in: <code>?user_id=alice</code> in the query string does not set it. Do not
+name a route parameter <code>:user_id</code>: on a public page it would take its value from
+the path, for a visitor who is not signed in.</p>
+<h2 id="the-template">The template</h2>
+<p>The first <code>main-content</code> section must be a <code>.tramaj-doc</code>, or the page is not
+served. What it evaluates to is the whole answer: no header, menu, stylesheet or
+footer is added around it, and the page’s other sections (preamble, summary,
+CSS, …) are not used. Text and attribute values are HTML-escaped.</p>
+<p>Next to <code>datasets</code>, the <code>$ctx</code> object has a <code>request</code>:</p>
+<pre><code>{ method  : Text          -- always &quot;GET&quot;
+, path    : Text          -- the path of the request
+, params  : object        -- the route parameters
+, query   : object        -- the query string
+, cookies : object        -- the cookies, including the session cookie
+, form    : object        -- always empty
+, user    : Text or null  -- the signed-in user
+}
+</code></pre>
+<p>All parameters are strings. A dynamic page sees less than a static <code>tramaj-doc</code>
+section does: only <code>.sql</code> datasets are in <code>$ctx.datasets</code>, <code>$ctx.vars</code> and
+<code>$ctx.pathPrefix</code> are empty, and libraries cannot be imported.</p>
+<p>A row that does not exist is not an error: <code>/books/99</code> answers <code>200</code> with an
+empty <code>&lt;div&gt;</code>. A template or a query that fails answers <code>500</code> with a fixed
+text; the reason is in the log of the daemon (standard error).</p>
+<h2 id="sign-in">Sign-in</h2>
+<p>A page whose build-info says <code>&quot;auth&quot;:&quot;required&quot;</code> is served only to the users
+listed in <code>kitchen-sink.json</code>. Hash a password for each of them:</p>
+<pre><code class="language-console">$ kitchen-sink hashpassword
+Password:
+pbkdf2-sha256$210000$&lt;salt&gt;$&lt;digest&gt;
+</code></pre>
+<p>The password is not shown while you type it. In a script, give it as the first
+line of the standard input. <code>--password &quot;&lt;password&gt;&quot;</code> works too, but other users
+of the machine can see the arguments of a running command, and the shell keeps
+them in its history.</p>
+<p>Then add an <code>auth</code> key next to <code>datasources</code>:</p>
+<div class="code code--highlighted"><div class="sourceCode"><pre class="sourceCode"><code class="sourceCode"><span id="1"><a href="#1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">&quot;auth&quot;</span><span class="fu">:</span></span>
+<span id="2"><a href="#2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">&quot;provider&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;users&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;username&quot;</span><span class="fu">:</span> <span class="st">&quot;alice&quot;</span><span class="fu">,</span> <span class="dt">&quot;passwordHash&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;output of hashpassword&gt;&quot;</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span>
+<span id="3"><a href="#3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">,</span> <span class="dt">&quot;cookieSecret&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;output of: openssl rand -base64 32&gt;&quot;</span></span>
+<span id="4"><a href="#4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="5"><a href="#5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div></div><p>And a page, <code>my-books.cmark</code>, that shows a user their own rows:</p>
+<pre><code>=base:build-info.json
+{&quot;layout&quot;:&quot;dynamic&quot;,&quot;publicationStatus&quot;:&quot;Public&quot;,&quot;route&quot;:&quot;/my/books&quot;,&quot;auth&quot;:&quot;required&quot;}
+
+=base:dataset.sql mine
+SELECT title FROM books WHERE owner = :user_id ORDER BY title
+
+=base:main-content.tramaj-doc
+.div(
+  .p(&quot;Signed in as &quot;, $ctx.request.user),
+  .ul(map($ctx.datasets.mine, (b) =&gt; .li($b.title))))
+</code></pre>
+<p>After a restart, <code>/my/books</code> answers <code>401</code> and the browser asks for a name and
+a password (HTTP Basic). With curl:</p>
+<p><code>$ curl -u alice http://localhost:7655/my/books</code></p>
+<h3 id="how-passwords-and-sessions-work">How passwords and sessions work</h3>
+<ul>
+<li><code>kitchen-sink.json</code> holds salted PBKDF2-HMAC-SHA256 hashes (210000
+iterations), not passwords.
+</li>
+<li>A successful sign-in sets a <code>ks_session</code> cookie, valid for 24 hours, so that
+the password is not checked on every request. It holds the user name and an
+expiry date, readable by whoever has the cookie, and a signature made with
+<code>cookieSecret</code>. A cookie or an <code>Authorization</code> header that is malformed counts
+as none. The cookie is <code>HttpOnly</code> and <code>SameSite=Strict</code>, and <code>Secure</code> when
+Kitchen-Sink itself received the request over TLS.
+</li>
+<li>Whoever knows <code>cookieSecret</code> can sign in as anybody. <code>serve --dynamic</code> refuses
+to start when it is empty, shorter than 16 characters, or a <code>&lt;placeholder&gt;</code>;
+nothing else checks its strength. Use a long random value, and a different one
+for each site.
+</li>
+<li>A user name can hold any character but <code>:</code>, which HTTP Basic reserves.
+</li>
+<li>The answers of a protected page carry <code>Cache-Control: no-store</code>, so that no
+proxy or CDN keeps one user’s page for the next.
+</li>
+<li><code>kitchen-sink.json</code> now holds secrets. Do not commit it to a public
+repository, and keep it readable by the daemon only. A file of that name is
+never published, nor is the file given with <code>--ksFile</code>, nor any other <code>.json</code>
+file with a <code>cookieSecret</code> in an <code>auth</code> object (a warning names it). Files with
+another extension, such as a <code>.txt</code> copy, are published: the safest place for
+a configuration with another name is still <strong>outside</strong> <code>--srcDir</code>.
+</li>
+</ul>
+<h2 id="what-sign-in-does-and-does-not-protect">What sign-in does and does not protect</h2>
+<p><code>&quot;auth&quot;:&quot;required&quot;</code> protects one page: its queries and its template do not run
+without a valid user, and nothing else of its source file is published, with or
+without <code>--dynamic</code>, by <code>serve</code>, <code>produce</code> and <code>multisite</code> alike. Its datasets
+are not under <code>/raw/data/</code>, its generators do not run, and the page is absent
+from <code>/json/</code>, <code>/text/</code>, the topic and hashtag listings, the feeds and the site
+graph.</p>
+<p>Every version before 0.5.0.0 did publish the datasets of such a page, the output
+of its generators, and its title and summary: upgrade. Files already written by
+<code>produce</code> stay where they are: delete them from the output directory and from
+the web server, and consider what they held as public.</p>
+<p>It does not protect:</p>
+<ul>
+<li><strong>The rest of the site.</strong> Static pages, images, the <code>/api</code> proxy, <code>/status</code>,
+<code>/metrics</code> and, in <code>DEV</code> mode, the <code>/dev</code> routes stay public, and so does
+every dynamic page without the key, datasets included: a <code>.json</code> or <code>.csv</code>
+dataset of a public dynamic page is under <code>/raw/data/</code>.
+</li>
+<li><strong>Other files.</strong> An image, a <code>.csv</code> file or anything else next to the page in
+the source directory is published as usual, even when only a protected page
+links to it.
+</li>
+<li><strong>The password on its way.</strong> HTTP Basic sends it as is: use HTTPS
+(<code>--tlsCertFile</code> and <code>--tlsKeyFile</code>, or <a href="/features.html#automatic-https-acme">ACME</a>).
+Behind a proxy that terminates TLS, the cookie is not marked <code>Secure</code>.
+</li>
+<li><strong>Against guessing.</strong> Attempts are neither limited nor delayed, and each one
+for an existing user costs the daemon a hash computation.
+</li>
+<li><strong>One user’s rows from another.</strong> There are no roles: every listed user can
+open every protected page. Filter with <code>:user_id</code> in the SQL.
+</li>
+</ul>
+<p>There is no sign-out: a cookie works until it expires, also after the password
+is changed. Removing a user from <code>kitchen-sink.json</code> ends their sessions once
+the daemon is restarted. To end every session, change <code>cookieSecret</code> and restart
+the daemon.</p>
+<h2 id="with-forward-authentication">With forward authentication</h2>
+<p><a href="/forward-auth.html">Forward authentication</a> is a separate mechanism, and the
+better choice to protect a whole site, or to get single sign-on, sign-out and
+several factors: those live in the service you choose.</p>
+<ul>
+<li><code>&quot;auth&quot;:&quot;required&quot;</code> protects the pages that ask for it, for the users listed
+in <code>kitchen-sink.json</code>, with <code>serve --dynamic</code> only.
+</li>
+<li>Forward authentication protects everything but its exempt prefixes, for the
+users the external service knows, with <code>serve</code> and <code>multisite</code>.
+</li>
+</ul>
+<p>With both, the forward-auth check comes first, for dynamic pages as for the
+rest. The two do not share an identity: the headers copied from the auth
+service (<code>X-Forwarded-User</code>, …) are not visible to dynamic pages, and do not
+set <code>$ctx.request.user</code> or <code>:user_id</code>.</p>
+<h2 id="known-limits">Known limits</h2>
+<ul>
+<li><strong><code>GET</code> only.</strong> Other methods, <code>HEAD</code> included, are not answered by dynamic
+pages (usually a <code>404</code>). There are no forms, redirects or custom status codes.
+</li>
+<li><strong>One datasource</strong>, named <code>main</code>, and only sqlite.
+</li>
+<li><strong>No layout.</strong> The template writes the whole page, and has no way to write a
+<code>&lt;!DOCTYPE html&gt;</code>: browsers use their quirks mode.
+</li>
+<li><strong>Not listed.</strong> A dynamic page has no address that always works: its route
+answers only with <code>serve --dynamic</code>, and may have parameters. So no page of
+the site links to it by itself: it is absent from the index, the topic and
+hashtag listings, the glossary, the feeds, the sitemap, the documentation
+search and the site graph, with or without <code>--dynamic</code>. Link to it from your
+other pages. Its <code>=base:topic.json</code> and <code>=base:glossary.json</code> sections are
+accepted and have no effect (before version 0.5.0.0, a topic made the feed of
+that topic fail, and <code>produce</code> with it).
+</li>
+<li><strong>No auto-reload</strong> in <code>DEV</code> mode: the script is not added to the page. The
+sources are reloaded all the same.
+</li>
+<li><strong>No caching</strong>: every request opens the database and runs all the queries of
+the page, one after the other, without a time limit.
+</li>
+</ul>
+</section></div><nav class="doc-pager"><div class="doc-prev"><span class="doc-pager-label">Previous: </span><a href="/podman-image.html">A team site in a podman container</a></div><div class="doc-next"><span class="doc-pager-label">Next: </span><a href="/engine.html">Engine</a></div></nav><footer class="footing"><div class="social-links"><a href="https://twitter.com/lucasdicioccio">twitter</a><a href="https://github.com/lucasdicioccio">github</a><a href="https://linkedin.com/in/lucasdicioccio">linkedin</a></div></footer></article></div></body></html>

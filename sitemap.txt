@@ -3,6 +3,7 @@ https://kitchensink-tech.github.io/corporate-components.html
 https://kitchensink-tech.github.io/wishlist.html
 https://kitchensink-tech.github.io/documentation-layout.html
 https://kitchensink-tech.github.io/getting-started.html
+https://kitchensink-tech.github.io/dynamic-pages.html
 https://kitchensink-tech.github.io/podman-image.html
 https://kitchensink-tech.github.io/sections-templating.html
 https://kitchensink-tech.github.io/development.html

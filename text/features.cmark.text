@@ -123,11 +123,11 @@ When the ACME server refuses a challenge, the log only says that it could not va
 
 #### versions needed
 
-Use kitchen-sink 0.4.0.0 or later, for both challenges:
+Use kitchen-sink 0.5.0.0 or later, for both challenges:
 
 `$ cabal update && cabal install kitchen-sink`
 
-It is the first release with HTTP-01 (`--acmeChallenge`), and it only accepts library versions that can get a certificate:
+Certificates work the same with 0.4.0.0, the first release with HTTP-01 (`--acmeChallenge`), but it publishes data of the [pages that require a sign-in](/dynamic-pages.html#what-sign-in-does-and-does-not-protect ). Both releases only accept library versions that can get a certificate:
 
 - acme-not-a-joke 0.3 or later: with 0.2.0.0, an order on Let's Encrypt's staging server failed with `could not read authorization`;
 
@@ -179,6 +179,10 @@ Kitchen-Sink can ask an external authentication service (oauth2-proxy, Authelia,
 
 With `multisite`, each site of the JSON configuration can carry its own optional `forwardAuth` field, so protected and public sites share one daemon. Path prefixes can be exempted from the check (`--forwardAuthExempt /api/oauth2/`, or the `exemptPrefixes` field), matched at segment boundaries, so that the auth service's own sign-in and callback routes can be proxied on the protected host. This feature is experimental: see [forward authentication](/forward-auth.html ) for the details, a multisite example, a Google Workspace recipe with oauth2-proxy, and its known limits.
 
+### [experimental] dynamic pages
+
+With `--dynamic`, `serve` also answers pages computed for each request: a route such as `/books/:id`, SQL queries on a read-only sqlite database, and a tramaj template for their rows. Such a page can ask for a user name and a password. See [dynamic pages](/dynamic-pages.html ) for an example, how sign-in works and its limits.
+
 ### auto-reload
 
 The executable server has a special API route with a mechanism to wait for changes of source files on the file-system.  We also bundle a [small JavaScript](/js/autoreload.js ) that subscribes to changes and reload the page on a change. This JavaScript gets injected in the layout only in dev-server mode. This setup allows to auto-reload on change.
@@ -192,13 +196,13 @@ The executable server has a special API route with a mechanism to wait for chang
 
 To use the dev-server mode, use `--servMode DEV`. That is, the full-command to run with the default executable is:
 
-`kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --port 7655`
+`kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --httpPort 7655`
 
 ### API-proxy mode
 
 KitchenSink, when acting as a server, will proxy calls on the `/api` route to a web backend of your choice (configured in [kitchen-sink.json](/kitchen-sink-dot-json.html )). This setup allows you to run local development of single-page-apps against an API-server running aside. A goal of this feature is to allow devs to build web-app without CORS or HTTP-routing complications (concerns that should matter in production, however). The only requirement (as of now) is that the proxified API uses the `/api` route prefix.
 
-When acting as a "multi-site" server, KitchenSink will furthermore allow you to tune the default (30seconds) proxying timeout with the `--proxy-timeout-microsecs <delay-in-microseconds>` command line argument. The default timeout is 30 seconds.
+When acting as a "multi-site" server, KitchenSink will furthermore allow you to tune the default (30seconds) proxying timeout with the `--proxyingTimeout <delay-in-microseconds>` command line argument.
 
 ### it's just a webserver library
 
