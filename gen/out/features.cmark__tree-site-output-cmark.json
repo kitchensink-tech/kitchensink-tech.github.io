@@ -25,6 +25,7 @@
     {"type":"file","name":"documentation-layout.html"},
     {"type":"file","name":"documentation-navigation.html"},
     {"type":"file","name":"documentation-ordering.html"},
+    {"type":"file","name":"dynamic-pages.html"},
     {"type":"file","name":"engine.html"},
     {"type":"file","name":"features.html"},
     {"type":"file","name":"forward-auth.html"},
@@ -82,6 +83,7 @@
       {"type":"file","name":"documentation-layout.cmark.json"},
       {"type":"file","name":"documentation-navigation.cmark.json"},
       {"type":"file","name":"documentation-ordering.cmark.json"},
+      {"type":"file","name":"dynamic-pages.cmark.json"},
       {"type":"file","name":"engine.cmark.json"},
       {"type":"file","name":"features.cmark.json"},
       {"type":"file","name":"filecounts.json"},
@@ -146,6 +148,7 @@
       {"type":"file","name":"documentation-layout.cmark.text"},
       {"type":"file","name":"documentation-navigation.cmark.text"},
       {"type":"file","name":"documentation-ordering.cmark.text"},
+      {"type":"file","name":"dynamic-pages.cmark.text"},
       {"type":"file","name":"engine.cmark.text"},
       {"type":"file","name":"features.cmark.text"},
       {"type":"file","name":"forward-auth.cmark.text"},
@@ -195,5 +198,5 @@
     {"type":"file","name":"wishlist.html"}
   ]}
 ,
-  {"type":"report","directories":15,"files":165}
+  {"type":"report","directories":15,"files":168}
 ]

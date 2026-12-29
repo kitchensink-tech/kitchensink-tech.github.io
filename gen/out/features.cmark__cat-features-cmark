@@ -234,12 +234,14 @@ validate it, without the server's reason.
 
 #### versions needed
 
-Use kitchen-sink 0.4.0.0 or later, for both challenges:
+Use kitchen-sink 0.5.0.0 or later, for both challenges:
 
 `$ cabal update && cabal install kitchen-sink`
 
-It is the first release with HTTP-01 (`--acmeChallenge`), and it only accepts
-library versions that can get a certificate:
+Certificates work the same with 0.4.0.0, the first release with HTTP-01
+(`--acmeChallenge`), but it publishes data of the
+[pages that require a sign-in](/dynamic-pages.html#what-sign-in-does-and-does-not-protect).
+Both releases only accept library versions that can get a certificate:
 
 - acme-not-a-joke 0.3 or later: with 0.2.0.0, an order on Let's Encrypt's
   staging server failed with `could not read authorization`;
@@ -334,6 +336,14 @@ the protected host. This feature is experimental: see [forward
 authentication](/forward-auth.html) for the details, a multisite example, a
 Google Workspace recipe with oauth2-proxy, and its known limits.
 
+### [experimental] dynamic pages
+
+With `--dynamic`, `serve` also answers pages computed for each request: a route
+such as `/books/:id`, SQL queries on a read-only sqlite database, and a tramaj
+template for their rows. Such a page can ask for a user name and a password. See
+[dynamic pages](/dynamic-pages.html) for an example, how sign-in works and its
+limits.
+
 ### auto-reload
 
 The executable server has a special API route with a mechanism to wait for changes
@@ -348,7 +358,7 @@ injected in the layout only in dev-server mode. This setup allows to auto-reload
 
 To use the dev-server mode, use `--servMode DEV`. That is, the full-command to run with the default executable is:
 
-`kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --port 7655`
+`kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --httpPort 7655`
 
 ### API-proxy mode
 
@@ -363,8 +373,7 @@ however). The only requirement (as of now) is that the proxified API uses the
 
 When acting as a "multi-site" server, KitchenSink will furthermore allow you to
 tune the default (30seconds) proxying timeout with the
-`--proxy-timeout-microsecs <delay-in-microseconds>` command line argument. The
-default timeout is 30 seconds.
+`--proxyingTimeout <delay-in-microseconds>` command line argument.
 
 ### it's just a webserver library
 I've not really explored this avenue, but it should be possible to incorporate

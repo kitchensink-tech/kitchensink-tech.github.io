@@ -28,6 +28,7 @@
     {"type":"file","name":"documentation-layout.cmark"},
     {"type":"file","name":"documentation-navigation.cmark"},
     {"type":"file","name":"documentation-ordering.cmark"},
+    {"type":"file","name":"dynamic-pages.cmark"},
     {"type":"file","name":"echart-histogram.js"},
     {"type":"file","name":"echarts.min.js"},
     {"type":"file","name":"engine.cmark"},
@@ -64,5 +65,5 @@
     {"type":"file","name":"wishlist.cmark"}
   ]}
 ,
-  {"type":"report","directories":1,"files":62}
+  {"type":"report","directories":1,"files":63}
 ]

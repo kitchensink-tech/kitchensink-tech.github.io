@@ -182,10 +182,12 @@ certificate (Kitchen-Sink orders one certificate per name).
 &lt;p&gt;When the ACME server refuses a challenge, the log only says that it could not
 validate it, without the server’s reason.&lt;/p&gt;
 &lt;h5 id="versions-needed"&gt;versions needed&lt;/h5&gt;
-&lt;p&gt;Use kitchen-sink 0.4.0.0 or later, for both challenges:&lt;/p&gt;
+&lt;p&gt;Use kitchen-sink 0.5.0.0 or later, for both challenges:&lt;/p&gt;
 &lt;p&gt;&lt;code&gt;$ cabal update &amp;amp;&amp;amp; cabal install kitchen-sink&lt;/code&gt;&lt;/p&gt;
-&lt;p&gt;It is the first release with HTTP-01 (&lt;code&gt;--acmeChallenge&lt;/code&gt;), and it only accepts
-library versions that can get a certificate:&lt;/p&gt;
+&lt;p&gt;Certificates work the same with 0.4.0.0, the first release with HTTP-01
+(&lt;code&gt;--acmeChallenge&lt;/code&gt;), but it publishes data of the
+&lt;a href="/dynamic-pages.html#what-sign-in-does-and-does-not-protect"&gt;pages that require a sign-in&lt;/a&gt;.
+Both releases only accept library versions that can get a certificate:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;acme-not-a-joke 0.3 or later: with 0.2.0.0, an order on Let’s Encrypt’s
 staging server failed with &lt;code&gt;could not read authorization&lt;/code&gt;;
@@ -269,6 +271,12 @@ so that the auth service’s own sign-in and callback routes can be proxied on
 the protected host. This feature is experimental: see &lt;a href="/forward-auth.html"&gt;forward
 authentication&lt;/a&gt; for the details, a multisite example, a
 Google Workspace recipe with oauth2-proxy, and its known limits.&lt;/p&gt;
+&lt;h4 id="experimental-dynamic-pages"&gt;[experimental] dynamic pages&lt;/h4&gt;
+&lt;p&gt;With &lt;code&gt;--dynamic&lt;/code&gt;, &lt;code&gt;serve&lt;/code&gt; also answers pages computed for each request: a route
+such as &lt;code&gt;/books/:id&lt;/code&gt;, SQL queries on a read-only sqlite database, and a tramaj
+template for their rows. Such a page can ask for a user name and a password. See
+&lt;a href="/dynamic-pages.html"&gt;dynamic pages&lt;/a&gt; for an example, how sign-in works and its
+limits.&lt;/p&gt;
 &lt;h4 id="auto-reload"&gt;auto-reload&lt;/h4&gt;
 &lt;p&gt;The executable server has a special API route with a mechanism to wait for changes
 of source files on the file-system.  We also bundle a &lt;a href="/js/autoreload.js"&gt;small JavaScript&lt;/a&gt; that
@@ -279,7 +287,7 @@ injected in the layout only in dev-server mode. This setup allows to auto-reload
   &lt;source src="/videos/auto-reload-002-liveedit.mp4" type="video/mp4"&gt;
 &lt;/video&gt;
 &lt;p&gt;To use the dev-server mode, use &lt;code&gt;--servMode DEV&lt;/code&gt;. That is, the full-command to run with the default executable is:&lt;/p&gt;
-&lt;p&gt;&lt;code&gt;kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --port 7655&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;kitchen-sink serve --srcDir website-src --outDir website-www --servMode DEV --httpPort 7655&lt;/code&gt;&lt;/p&gt;
 &lt;h4 id="api-proxy-mode"&gt;API-proxy mode&lt;/h4&gt;
 &lt;p&gt;KitchenSink, when acting as a server, will proxy calls on the &lt;code&gt;/api&lt;/code&gt; route to a
 web backend of your choice (configured in
@@ -291,8 +299,7 @@ however). The only requirement (as of now) is that the proxified API uses the
 &lt;code&gt;/api&lt;/code&gt; route prefix.&lt;/p&gt;
 &lt;p&gt;When acting as a “multi-site” server, KitchenSink will furthermore allow you to
 tune the default (30seconds) proxying timeout with the
-&lt;code&gt;--proxy-timeout-microsecs &amp;lt;delay-in-microseconds&amp;gt;&lt;/code&gt; command line argument. The
-default timeout is 30 seconds.&lt;/p&gt;
+&lt;code&gt;--proxyingTimeout &amp;lt;delay-in-microseconds&amp;gt;&lt;/code&gt; command line argument.&lt;/p&gt;
 &lt;h4 id="its-just-a-webserver-library"&gt;it’s just a webserver library&lt;/h4&gt;
 &lt;p&gt;I’ve not really explored this avenue, but it should be possible to incorporate
 the webserver logic in most Haskell web-applications (e.g., your
@@ -617,21 +624,26 @@ signatures. Hence, let’s dive-in the &lt;code&gt;Layout&lt;/code&gt; type and 
 of today, the &lt;code&gt;Layout&lt;/code&gt; type is defined as follows:&lt;/p&gt;
 &lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="kw"&gt;data&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt; ext meta summary&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;=&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt;&lt;/span&gt;
-&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  {&lt;span class="ot"&gt; siteTargets ::&lt;/span&gt; &lt;span class="dt"&gt;OutputPrefix&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; meta &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; ext &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Target&lt;/span&gt; ext summary]&lt;/span&gt;
-&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt; ext]&lt;/span&gt;
-&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;It helps to squint a bit and ignore type-level parameters. Simplifying the
+&lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  {&lt;span class="ot"&gt; siteTargets ::&lt;/span&gt; &lt;span class="dt"&gt;ExecRoot&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="dt"&gt;OutputPrefix&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; meta &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; ext &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Target&lt;/span&gt; ext summary]&lt;/span&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; siteDiagnostics ::&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; ext &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Diagnostic&lt;/span&gt;]&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt; ext]&lt;/span&gt;
+&lt;span id="6"&gt;&lt;a href="#6" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;It helps to squint a bit and ignore type-level parameters. Simplifying the
 above, we could write Layout as:&lt;/p&gt;
 &lt;div class="code code--highlighted"&gt;&lt;div class="sourceCode"&gt;&lt;pre class="sourceCode"&gt;&lt;code class="sourceCode"&gt;&lt;span id="1"&gt;&lt;a href="#1" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;&lt;span class="kw"&gt;data&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt;&lt;/span&gt;
 &lt;span id="2"&gt;&lt;a href="#2" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  &lt;span class="ot"&gt;=&lt;/span&gt; &lt;span class="dt"&gt;Layout&lt;/span&gt;&lt;/span&gt;
 &lt;span id="3"&gt;&lt;a href="#3" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  {&lt;span class="ot"&gt; siteTargets ::&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Target&lt;/span&gt;]&lt;/span&gt;
-&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt;]&lt;/span&gt;
-&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;In short, a &lt;code&gt;Layout&lt;/code&gt; has two main purposes:&lt;/p&gt;
+&lt;span id="4"&gt;&lt;a href="#4" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; siteDiagnostics ::&lt;/span&gt; &lt;span class="dt"&gt;Site&lt;/span&gt; &lt;span class="ot"&gt;-&amp;gt;&lt;/span&gt; [&lt;span class="dt"&gt;Diagnostic&lt;/span&gt;]&lt;/span&gt;
+&lt;span id="5"&gt;&lt;a href="#5" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  ,&lt;span class="ot"&gt; extraSectiontypes ::&lt;/span&gt; [&lt;span class="dt"&gt;ExtraSectionType&lt;/span&gt;]&lt;/span&gt;
+&lt;span id="6"&gt;&lt;a href="#6" aria-hidden="true" tabindex="-1"&gt;&lt;/a&gt;  }&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;/div&gt;&lt;p&gt;In short, a &lt;code&gt;Layout&lt;/code&gt; has two main purposes:&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;provide a &lt;code&gt;siteTargets&lt;/code&gt; that turns a &lt;code&gt;Site&lt;/code&gt; into a list of &lt;code&gt;Target&lt;/code&gt;
 &lt;/li&gt;
 &lt;li&gt;provide a &lt;code&gt;extraSectiontypes&lt;/code&gt; which is a list of Sections KitchenSink should learn how to parse
 &lt;/li&gt;
 &lt;/ul&gt;
+&lt;p&gt;The third field, &lt;code&gt;siteDiagnostics&lt;/code&gt;, lists the problems found in the sources that
+&lt;code&gt;siteTargets&lt;/code&gt; works around (e.g., an unknown article layout), for the engine to
+report when it loads the site.&lt;/p&gt;
 &lt;p&gt;The type parameters &lt;code&gt;ext&lt;/code&gt;, &lt;code&gt;summary&lt;/code&gt;, &lt;code&gt;meta&lt;/code&gt; and so on and so forth are
 required to let the Haskell compiler ensure that everything is consistent
 (e.g., you can only build Targets in &lt;code&gt;siteTargets&lt;/code&gt; for an extension if the
@@ -654,25 +666,31 @@ rendering some HTML, copying some file, or executing a command).  Finally, the
 &lt;p&gt;In short, a Target contains enough information &lt;strong&gt;to locate, describe, and build&lt;/strong&gt;
 some document piece of your website.&lt;/p&gt;
 &lt;p&gt;Let’s now open KitchenSink’s default &lt;code&gt;siteTargets&lt;/code&gt; function at a first-level of details:&lt;/p&gt;
-&lt;pre&gt;&lt;code&gt;siteTargets :: OutputPrefix -&amp;gt; MetaData -&amp;gt; Site -&amp;gt; [Target]
-siteTargets prefix extra site = allTargets
+&lt;pre&gt;&lt;code&gt;siteTargets :: ExecRoot -&amp;gt; OutputPrefix -&amp;gt; MetaData -&amp;gt; Site -&amp;gt; [Target]
+siteTargets execRoot prefix extra site = allTargets
   where
+    urlPrefix = extra.pathPrefix
     allTargets = mconcat
       [ embeddedGeneratorTargets
       , embeddedDataTargets
       , fmap fst articleTargets
-      , imageTargets prefix site
-      , dotimageTargets prefix site
-      , videoTargets prefix site
-      , rawTargets prefix site
-      , documentTargets prefix site
-      , cssTargets prefix site
-      , jsTargets prefix site
-      , htmlTargets prefix site
+      , imageTargets urlPrefix prefix site
+      , dotimageTargets urlPrefix prefix site
+      , videoTargets urlPrefix prefix site
+      , audioTargets urlPrefix prefix site
+      , rawTargets urlPrefix prefix site
+      , documentTargets urlPrefix prefix site
+      , cssTargets urlPrefix prefix site
+      , webfontTargets urlPrefix prefix site
+      , jsTargets urlPrefix prefix site
+      , htmlTargets urlPrefix prefix site
       , topicIndexesTargets (lookupSpecialArticle SpecialArticles.Topics site)
       , topicAtomTargets (lookupSpecialArticle SpecialArticles.Topics site)
+      , hashtagIndexesTargets (lookupSpecialArticle SpecialArticles.HashTagListings site)
+      , hashtagAtomTargets (lookupSpecialArticle SpecialArticles.Topics site)
       , glossaryTargets (lookupSpecialArticleSource SpecialArticles.Glossary site)
       , jsonDataTargets
+      , textDataTargets
       , seoTargets
       ]
 &lt;/code&gt;&lt;/pre&gt;
@@ -801,15 +819,18 @@ virtual hosts, each with its own certificate (SNI), an &lt;code&gt;/api&lt;/code
 and the fallback for unknown hosts. It also runs both with ACME
 certificates (tls-alpn-01, and http-01 for &lt;code&gt;serve&lt;/code&gt;) stored by a previous run, against an ACME server
 that cannot be reached, which checks the HTTPS side of ACME but not an
-actual exchange with an ACME server. Last, it puts &lt;code&gt;serve&lt;/code&gt; and &lt;code&gt;multisite&lt;/code&gt;
+actual exchange with an ACME server. Then it puts &lt;code&gt;serve&lt;/code&gt; and &lt;code&gt;multisite&lt;/code&gt;
 behind a stub &lt;a href="/forward-auth.html"&gt;forward-auth&lt;/a&gt; service and checks the
 allowed, redirected and auth-down (503) cases, and the exempt paths (served
-without the auth call, at segment boundaries only). It needs &lt;code&gt;openssl&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;jq&lt;/code&gt; and &lt;code&gt;python3&lt;/code&gt;.
+without the auth call, at segment boundaries only), then checks the
+&lt;a href="/podman-image.html#on-every-push"&gt;refresh hook&lt;/a&gt; of &lt;code&gt;serve&lt;/code&gt; (bearer token
+and signed GitHub deliveries). It needs &lt;code&gt;openssl&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt;, &lt;code&gt;jq&lt;/code&gt; and &lt;code&gt;python3&lt;/code&gt;.
 &lt;/li&gt;
 &lt;li&gt;&lt;code&gt;bash scripts/podman-smoke-test.sh&lt;/code&gt; builds the &lt;a href="/podman-image.html"&gt;podman
 image&lt;/a&gt; (kitchen-sink + oauth2-proxy) and runs it on a
 scaffolded site committed to a local git repository, with and without
-oauth2-proxy (a made-up Google client: nothing leaves the machine). It needs
+oauth2-proxy (a made-up Google client: nothing talks to Google or to an ACME
+server), and with a periodic pull. It needs
 &lt;code&gt;podman&lt;/code&gt;, &lt;code&gt;git&lt;/code&gt;, &lt;code&gt;curl&lt;/code&gt; and &lt;code&gt;python3&lt;/code&gt;.
 &lt;/li&gt;
 &lt;/ul&gt;

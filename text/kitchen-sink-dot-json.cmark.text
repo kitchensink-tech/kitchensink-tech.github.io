@@ -24,7 +24,7 @@ As the time of writing this article, `kitchen-sink.json` supports the following 
 
 - `twitterLogin` (optional): the Twitter handle for the website, which may differ from the Twitter handle of individual authors
 
-- `api` (required,experimental): asks kitchen-sink, **when run in DEV mode**, to proxy `/api`-prefixed requests to an `[host,port]` destination
+- `api` (required,experimental): asks kitchen-sink, **when run as a server** (`serve`, in DEV and SERVE modes alike), to proxy `/api`-prefixed requests to an `[host,port]` destination
 - - the proper type is an Aeson-encoded Haskell datatype (i.e., using a level of JSON-object containing `tag` and `contents` keys)
 
 - values can either be
@@ -39,13 +39,17 @@ As the time of writing this article, `kitchen-sink.json` supports the following 
 
 
 - `linkedSites` (optional, experimental): a series of json objects containing a listing of the external sites you consider especially important (and they show up on the site-graph for instance):
-- - a `baseUrl` string
+- - a `baseURL` string
 
 - a `siteTitle` string
 
 - a `siteType` string
 
 
+
+- `datasources` (optional, experimental): the databases of [dynamic pages](/dynamic-pages.html ), e.g. `{"main": {"sqlite": "library.db"}}`. Only the entry named `main` is used, and only by `serve --dynamic`
+
+- `auth` (optional, experimental): the users who can open the dynamic pages that ask for a [sign-in](/dynamic-pages.html#sign-in ), and the secret that signs their sessions: `{"provider": {"users": [{"username": "alice", "passwordHash": "..."}]}, "cookieSecret": "..."}`. The hashes come from `kitchen-sink hashpassword`. With this key the file holds secrets: do not publish it
 
 
 An example of kitchen-sink.json
@@ -68,6 +72,6 @@ Earlier versions had a `commands` key, listing scripts that the dev-server expos
 
 The normal mode for KitchenSink is to locate `kitchen-sink.json` in your site source directory. Thus, if your `--srcDir` parameter is `foobar`, KitchenSink will look for `foobar/kitchen-sink.json`.
 
-You can override where to locate this special file with the `--ksFile` command line argument.
+You can override where to locate this special file with the `--ksFile` command line argument. Like `kitchen-sink.json`, the file you give is not published with the site when it is in the source directory.
 
 
